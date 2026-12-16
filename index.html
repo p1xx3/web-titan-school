@@ -104,7 +104,39 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
 .tabs a.on{background:var(--ink);color:var(--bg)}
 .tabs a .cnt{margin-left:6px;background:var(--rose);color:#3a0d1a;border-radius:99px;padding:0 7px;font-size:12px}
 .me{display:flex;align-items:center;gap:10px;flex:none}
-.me .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--dusk));display:grid;place-content:center;font:700 16px "Inter Tight";color:var(--bg)}
+.mea{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;border-radius:999px;padding:3px 12px 3px 3px}
+a.mea:hover{background:var(--bg3)}
+.avt{flex:none;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--dusk));display:inline-grid;place-content:center;font-family:"Inter Tight";font-weight:700;color:var(--bg);overflow:hidden}
+.avt img{width:100%;height:100%;object-fit:cover}
+.prof{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:28px;background:radial-gradient(700px 300px at 0% 0%,#3a1f46 0%,transparent 70%),var(--bg2)}
+@media(max-width:640px){.prof{grid-template-columns:minmax(0,1fr);justify-items:start}}
+.pav{display:grid;gap:10px;justify-items:center}
+.pav .avt{border:3px solid var(--line)}
+.avup{font-size:13px;color:var(--mute);cursor:pointer;text-decoration:underline;min-height:32px;display:flex;align-items:center}
+.pinfo h2{font-weight:700;font-size:clamp(30px,4vw,42px);margin-top:4px}
+.pill.lvl{background:#33264a;color:#cbb6ff}
+a.pill{text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:20px}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tile b{display:block;font:300 34px/1.1 "Inter Tight"}
+.tile span{font-size:14px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.heat{margin-top:16px;overflow-x:auto}
+.hg{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px;min-width:260px}
+.hg i{aspect-ratio:1;border-radius:4px;background:var(--bg3)}
+.hg i.l1{background:#5a3b4a}.hg i.l2{background:#9c5468}.hg i.l3{background:#d96f88}.hg i.l4{background:var(--rose)}
+.hg i.fut{background:none}
+.hg.leg{display:inline-flex;gap:3px;min-width:0}.hg.leg i{width:12px;height:12px;aspect-ratio:auto}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:10px;margin-top:16px}
+.ach .a{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:16px;background:var(--bg3);opacity:.45;filter:grayscale(1)}
+.ach .a.on{opacity:1;filter:none;outline:1px solid #5a3b4a}
+.ach .ai{width:48px;height:48px;border-radius:50%;display:grid;place-content:center;font:700 18px "Inter Tight";background:linear-gradient(135deg,#ffb36b,var(--rose));color:#3a0d1a}
+.ach b{font-size:14px;line-height:1.2}.ach .small{font-size:12px;line-height:1.3}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pform label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.pform .wide{grid-column:1/-1}
+@media(max-width:600px){.pform{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.brand span,.me .nm{display:none}.top .wrap{gap:8px}}
 .jump{border-top:1px solid var(--line)}
 .jump .wrap{min-height:52px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -117,7 +149,7 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
   <div class="wrap">
    <a class="brand" href="#learn"><img src="logo.png" alt=""><span>web_titan</span></a>
    <nav class="tabs" id="tabs"></nav>
-   <div class="me"><div class="av" id="meav"></div><span class="nm" id="menm"></span><button class="btn ghost sm" id="out">Выйти</button></div>
+   <div class="me"><a class="mea" id="mea" href="#me" title="Личный кабинет"><span id="meav"></span><span class="nm" id="menm"></span></a><button class="btn ghost sm" id="out">Выйти</button></div>
   </div>
   <div class="jump hidden" id="jump"><div class="wrap" id="jumpw"></div></div>
  </header>
@@ -350,19 +382,19 @@ async function start(){
  if(!session){show("auth");return}
  me=session.user;show("boot");
  try{await loadMine()}catch(e){$("boot").textContent="Не получилось загрузить кабинет. Обнови страницу.";return}
- $("meav").textContent=(profile.name||me.email||"?").trim()[0].toUpperCase();$("menm").textContent=profile.name||me.email;
+ paintMe();if(!profile.is_admin)$("mea").removeAttribute("href");
  show("app");go();
 }
 window.addEventListener("hashchange",go);
 async function go(){
  if(!profile)return;
  const h=location.hash.slice(1);
- const valid=["learn","money"].concat(profile.is_admin?["students","review","lessons","school"]:[]);
+ const valid=["learn","money"].concat(profile.is_admin?["students","review","lessons","school","me"]:[]);
  const base=h.split("-")[0];
  route=valid.includes(h)?h:(h.startsWith("day-")?"learn":(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")&&profile.is_admin?"item":"learn")));
  drawTabs();
  const v=$("view");
- await ({learn:drawLearn,money:drawMoney,students:drawStudents,review:drawReview,lessons:drawEditor,student:drawStudent,school:drawSchool,item:drawItem})[route](v,h);
+ await ({learn:drawLearn,money:drawMoney,students:drawStudents,review:drawReview,lessons:drawEditor,student:drawStudent,school:drawSchool,item:drawItem,me:drawMe})[route](v,h);
  $("jump").classList.toggle("hidden",route!=="learn");
  if(h.startsWith("day-")){const el=$(h);if(el)el.scrollIntoView()}else window.scrollTo(0,0);
 }
@@ -804,6 +836,96 @@ async function v2review(){
  const pend=subsAll.filter(x=>x.status==="sent");
  return `<h3 style="font-size:24px;margin-top:40px">Новая школа: домашки · ${pend.length}</h3>${pend.map(x=>{const it=V2.items.find(i=>i.id===x.item_id);return `<div style="margin-top:20px"><div class="row"><b>${esc(nm(x.user_id))}</b><span class="small">${esc(it?it.title:"")}</span></div>${hwHtml(x,true)}</div>`}).join("")||"<p class='small'>Нет домашек на проверке.</p>"}`;
 }
+
+/* ================= ЛИЧНЫЙ КАБИНЕТ ================= */
+const AV_PREFIX=SB_URL+"/storage/v1/object/public/avatars/";
+const avSrc=p=>p&&String(p.avatar_url||"").startsWith(AV_PREFIX)?p.avatar_url:null;
+function avatarHtml(p,size){const s=avSrc(p);const l=(p.name||p.email||"?").trim()[0].toUpperCase();
+ return `<span class="avt" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.4)}px">${s?`<img src="${esc(s)}" alt="">`:esc(l)}</span>`}
+function activityDays(){const m={};Object.values(V2.done).forEach(t=>{const k=kdate(t);m[k]=(m[k]||0)+1});V2.subs.forEach(s=>{const k=kdate(s.created_at);m[k]=(m[k]||0)+1});return m}
+function bestStreak(days){const ks=Object.keys(days).sort();let best=0,cur=0,prev=null;ks.forEach(k=>{const t=Date.parse(k);cur=prev!==null&&t-prev===864e5?cur+1:1;best=Math.max(best,cur);prev=t});return best}
+function achievements(){
+ const all=ordered(),les=all.filter(x=>x.kind==="lesson"),hws=all.filter(x=>x.kind==="homework");
+ const doneL=les.filter(isDone).length,acc=hws.filter(isDone).length,st=streakInfo().count,best=bestStreak(activityDays());
+ const modsDone=V2.mods.filter(m=>{const its=modItems(m.id);return its.length&&its.every(isDone)}).length;
+ const pc=all.length?all.filter(isDone).length/all.length:0;
+ const earn=orders.reduce((a,o)=>a+o.amount,0);
+ return [
+  ["Первый шаг","Пройти первый урок",doneL>=1,"1"],
+  ["Разогнался","Пройти 10 уроков",doneL>=10,"10"],
+  ["Первая домашка","Получить зачёт по домашке",acc>=1,"✓"],
+  ["Отличник","5 принятых домашек",acc>=5,"5"],
+  ["Три дня подряд","Стрик 3 дня",Math.max(st,best)>=3,"3"],
+  ["Неделя огня","Стрик 7 дней",Math.max(st,best)>=7,"7"],
+  ["Железная воля","Стрик 30 дней",Math.max(st,best)>=30,"30"],
+  ["Модуль закрыт","Пройти модуль целиком",modsDone>=1,"М"],
+  ["Экватор","Половина курса",pc>=.5,"½"],
+  ["Выпускник","Весь курс",pc>=1&&all.length>0,"★"],
+  ["Первые деньги","Первый заказ в трекере",orders.length>=1,"₽"],
+  ["Цель закрыта","Заработать сумму цели",earn>=profile.goal,"◎"]];
+}
+async function drawMe(v){
+ v.innerHTML=`<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю кабинет…</p></div>`;
+ await v2load();
+ const xp=xpTotal(),lv=level(xp),st=streakInfo(),days=activityDays(),best=bestStreak(days);
+ const all=ordered(),les=all.filter(x=>x.kind==="lesson"),hws=all.filter(x=>x.kind==="homework");
+ const earn=orders.reduce((a,o)=>a+o.amount,0),ach=achievements(),got=ach.filter(a=>a[2]).length;
+ const weeks=17,today=Date.now(),dow=(new Date(today+TZ).getUTCDay()+6)%7,start=today-(weeks*7-7+dow)*864e5;
+ const cells=[];for(let i=0;i<weeks*7;i++){const t=start+i*864e5;if(t>today+1000){cells.push(`<i class="fut"></i>`);continue}const k=kdate(t),n=days[k]||0;cells.push(`<i class="l${Math.min(4,n)}" title="${esc(new Date(t+TZ).toLocaleDateString("ru-RU",{day:"numeric",month:"long",timeZone:"UTC"}))}: ${n}"></i>`)}
+ const mysubs=V2.subs.slice(0,8);
+ const tg=String(profile.telegram||"").replace(/^@/,"");
+ v.innerHTML=`<div class="wrap v2" style="padding:28px 20px 56px">
+  <div class="beta">Бета: кабинет видишь только ты. Ученикам откроем вместе с новой школой.</div>
+  <div class="prof card">
+   <div class="pav">${avatarHtml(profile,120)}<label class="avup" title="Сменить фото">Сменить фото<input type="file" id="avf" accept="image/jpeg,image/png,image/webp" hidden></label></div>
+   <div class="pinfo"><div class="small">Уровень ${lv.n}</div><h2>${esc(profile.name||"Без имени")}</h2>
+    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px"><span class="pill lvl">${lv.name}</span>${profile.is_admin?`<span class="pill ok">куратор</span>`:""}${tg?`<a class="pill" href="https://t.me/${esc(encodeURIComponent(tg))}" target="_blank" rel="noopener">@${esc(tg)}</a>`:""}<span class="pill">с нами с ${esc(new Date(profile.created_at).toLocaleDateString("ru-RU",{month:"long",year:"numeric"}))}</span></div>
+    ${profile.about?`<p style="margin:12px 0 0;color:var(--mute)">${esc(profile.about)}</p>`:""}
+    <div class="bar" style="margin-top:18px"><i style="width:${lv.to?Math.round((xp-lv.from)/(lv.to-lv.from)*100):100}%;background:var(--dusk)"></i></div>
+    <div class="row small"><span><b style="color:var(--ink)">${xp.toLocaleString("ru-RU")}</b>${lv.to?" / "+lv.to.toLocaleString("ru-RU"):""} XP</span><span>${lv.to?`Ещё ${(lv.to-xp).toLocaleString("ru-RU")} XP до «${lv.next}»`:"Максимальный уровень"}</span></div></div>
+  </div>
+  <div class="tiles">
+   ${[[les.filter(isDone).length+" / "+les.length,"уроков пройдено"],[hws.filter(isDone).length+" / "+hws.length,"домашек принято"],[st.count,"дней стрик сейчас"],[best,"лучший стрик"],[rub(earn),"заработано"]].map(t=>`<div class="tile"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join("")}
+  </div>
+  <div class="pgrid">
+   <div class="card"><div class="row"><h3 style="font-size:22px">Активность</h3><span class="small">${Object.keys(days).length} ${plural(Object.keys(days).length,"день","дня","дней")} с занятиями</span></div>
+    <div class="heat scroll"><div class="hg" style="grid-template-columns:repeat(${weeks},minmax(10px,1fr))">${cells.join("")}</div></div>
+    <div class="row small" style="justify-content:flex-end;gap:6px;margin-top:8px">меньше <span class="hg leg"><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i></span> больше</div></div>
+   <div class="card"><div class="row"><h3 style="font-size:22px">Достижения</h3><span class="small">${got} из ${ach.length}</span></div>
+    <div class="ach">${ach.map(a=>`<div class="a ${a[2]?"on":""}" title="${esc(a[1])}"><span class="ai">${esc(a[3])}</span><b>${esc(a[0])}</b><span class="small">${esc(a[1])}</span></div>`).join("")}</div></div>
+  </div>
+  <div class="pgrid">
+   <div class="card"><div class="row"><h3 style="font-size:22px">Мои домашки</h3><a href="#school" class="small">К урокам →</a></div>
+    ${mysubs.length?`<ul class="orders">${mysubs.map(s=>{const it=V2.items.find(i=>i.id===s.item_id),stt=STATUS[s.status]||STATUS.sent;return `<li><a href="${it?"#s-"+esc(it.id):"#school"}" style="color:var(--ink);text-decoration:none">${esc(it?it.title:"Домашка")}<br><span class="small">${fdate(s.created_at)}</span></a><span class="pill ${stt[1]}">${stt[0]}</span></li>`}).join("")}</ul>`:`<p class="small">Пока ничего не сдано.</p>`}</div>
+   <div class="card"><div class="row"><h3 style="font-size:22px">Заработок</h3><a href="#money" class="small">Заказы и цель →</a></div>
+    <div class="big" style="margin-top:12px;color:var(--rose);font-size:56px">${rub(earn)}</div><div class="bar"><i style="width:${Math.min(100,earn/profile.goal*100)}%"></i></div>
+    <div class="row small"><span>${orders.length} ${plural(orders.length,"заказ","заказа","заказов")}</span><span>цель ${rub(profile.goal)}</span></div></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3 style="font-size:22px">Настройки</h3>
+   <form id="pf" class="pform"><label>Имя<input type="text" name="name" value="${esc(profile.name)}" maxlength="80" required></label>
+    <label>Telegram<input type="text" name="telegram" value="${esc(profile.telegram||"")}" maxlength="64" placeholder="@username"></label>
+    <label class="wide">О себе<textarea name="about" maxlength="500" placeholder="Пара слов: чем занимаешься, чего хочешь от курса">${esc(profile.about||"")}</textarea></label>
+    <div class="wide"><button class="btn">Сохранить профиль</button></div></form>
+   <form id="pwf" class="pform" style="margin-top:24px;border-top:1px solid var(--line);padding-top:20px"><label>Новый пароль<input type="password" name="pw" minlength="6" autocomplete="new-password" required></label><label>Ещё раз<input type="password" name="pw2" minlength="6" autocomplete="new-password" required></label><div class="wide"><button class="btn ghost">Сменить пароль</button> <span class="small">Почта: ${esc(me.email)}</span></div></form>
+  </div></div>`;
+}
+view.addEventListener("submit",async e=>{
+ if(route!=="me")return;const f=e.target;e.preventDefault();e.stopImmediatePropagation();const btn=f.querySelector("button");
+ if(f.id==="pf"){const row={name:f.name.value.trim().slice(0,80),telegram:f.telegram.value.trim().slice(0,64)||null,about:f.about.value.trim().slice(0,500)||null};if(!row.name){toast("Имя не может быть пустым");return}
+  btn.disabled=true;const {error}=await sb.from("profiles").update(row).eq("id",me.id);btn.disabled=false;if(error){toast("Не сохранилось");return}Object.assign(profile,row);paintMe();toast("Профиль сохранён");redraw();return}
+ if(f.id==="pwf"){if(f.pw.value!==f.pw2.value){toast("Пароли не совпадают");return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:f.pw.value});btn.disabled=false;if(error){toast(authErr(error));return}f.reset();toast("Пароль обновлён")}
+},true);
+view.addEventListener("change",async e=>{
+ if(e.target.id!=="avf")return;const file=e.target.files[0];if(!file)return;
+ if(file.size>3145728){toast("Фото больше 3 МБ");return}
+ const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg");const path=`${me.id}/avatar-${Date.now()}.${ext}`;
+ const up=await sb.storage.from("avatars").upload(path,file,{contentType:file.type,upsert:true});if(up.error){toast("Фото не загрузилось");return}
+ const url=AV_PREFIX+path;const old=avSrc(profile);
+ const {error}=await sb.from("profiles").update({avatar_url:url}).eq("id",me.id);if(error){toast("Не сохранилось");return}
+ if(old)sb.storage.from("avatars").remove([old.slice(AV_PREFIX.length)]);
+ profile.avatar_url=url;paintMe();toast("Фото обновлено");redraw();
+});
+function paintMe(){$("meav").innerHTML=avatarHtml(profile,40);$("menm").textContent=profile.name||me.email}
 
 start();
 }
