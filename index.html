@@ -192,6 +192,14 @@ details p{margin:0 0 14px;color:var(--mute)}
 .tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--bg3)}
 .mini{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;min-width:80px}
 .mini i{display:block;height:100%;background:var(--rose)}
+.vids{display:grid;gap:16px;margin-bottom:16px}
+.vid h4{font-size:18px;margin:0 0 8px}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mats{margin-top:16px;display:grid;gap:8px}
+.mats h4{font-size:18px;margin-bottom:4px}
+.mat{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;text-align:left;min-height:52px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg3)}
+.mat:hover{border-color:var(--rose)}
 .ed{display:grid;gap:12px}
 .ed label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .edrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--bg3);border-radius:14px;padding:12px}
@@ -217,6 +225,20 @@ const safeHtml=h=>window.DOMPurify?DOMPurify.sanitize(String(h||""),{ALLOWED_TAG
 const link=u=>/^https:\/\//i.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u);
 const fdate=t=>new Date(t).toLocaleString("ru-RU",{timeZone:"Asia/Krasnoyarsk",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+function embedSrc(raw){
+ let u=String(raw||"").trim();const m=u.match(/src=["']([^"']+)["']/i);if(m)u=m[1];
+ let url;try{url=new URL(u)}catch(e){return null}
+ const h=url.hostname.replace(/^www\./,"").replace(/^m\./,"");
+ if(h==="youtu.be")return "https://www.youtube.com/embed/"+url.pathname.slice(1).split("/")[0];
+ if(h==="youtube.com"){if(url.pathname.startsWith("/embed/"))return url.href;const v=url.searchParams.get("v");if(v)return "https://www.youtube.com/embed/"+v;const s=url.pathname.match(/^\/(shorts|live)\/([\w-]+)/);if(s)return "https://www.youtube.com/embed/"+s[2];return null}
+ if(h==="rutube.ru"){if(url.pathname.startsWith("/play/embed/"))return url.href;const r=url.pathname.match(/\/video\/(?:private\/)?([0-9a-f]{20,})/i);return r?"https://rutube.ru/play/embed/"+r[1]+(url.searchParams.get("p")?"?p="+encodeURIComponent(url.searchParams.get("p")):""):null}
+ if(h==="vk.com"||h==="vkvideo.ru"||h==="vk.ru"){if(url.pathname==="/video_ext.php")return url.href;const v=(url.pathname+url.search).match(/video(-?\d+)_(\d+)/);return v?`https://vk.com/video_ext.php?oid=${v[1]}&id=${v[2]}&hd=2`:null}
+ return null}
+function videosHtml(L){const vs=(L.videos||[]).filter(x=>x[1]);if(!vs.length)return"";
+ return `<div class="vids">${vs.map(v=>{const src=embedSrc(v[1]);return `<div class="vid">${v[0]?`<h4>${esc(v[0])}</h4>`:""}${src?`<div class="frame"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(v[0]||"Видео")}"></iframe></div>`:`<p>${link(v[1])}</p>`}</div>`}).join("")}</div>`}
+const fsize=b=>b>1048576?(b/1048576).toFixed(1)+" МБ":Math.max(1,Math.round(b/1024))+" КБ";
+function filesHtml(L){const fs=L.files||[];if(!fs.length)return"";
+ return `<div class="mats"><h4>Материалы</h4>${fs.map(f=>`<button type="button" class="mat" data-file="${esc(f.path)}"><span>${esc(f.name)}</span><span class="small">${fsize(f.size||0)} · скачать</span></button>`).join("")}</div>`}
 const STATUS={sent:["На проверке","warn"],accepted:["Принято","ok"],redo:["На доработку","redo"]};
 
 let me=null,profile=null,lessons=[],prog={},subs=[],comments=[],orders=[];
@@ -274,7 +296,7 @@ async function seedLessons(){try{const r=await fetch("lessons-default.json");con
 
 const keys=L=>["r"+L.day,...(L.steps||[]).map((_,j)=>L.day+"-"+j)];
 const dayDone=(L,p=prog)=>keys(L).every(k=>p[k]);
-const unlocked=(i,p=prog)=>profile.is_admin&&route!=="learn"?true:(i===0||dayDone(lessons[i-1],p));
+const unlocked=(i,p=prog)=>profile.is_admin||i===0||dayDone(lessons[i-1],p);
 function pct(p,ls=lessons){let t=0,o=0;ls.forEach(L=>keys(L).forEach(k=>{t++;if(p[k])o++}));return t?[o,t,Math.round(o/t*100)]:[0,0,0]}
 function currentDay(p,ls=lessons){for(let i=0;i<ls.length;i++){if(!dayDone(ls[i],p))return ls[i].day}return ls.length?"всё":"—"}
 
@@ -312,7 +334,7 @@ function drawLearn(v){
  const [o,t,p]=pct(prog);
  v.innerHTML=`<div class="wrap" style="padding-top:36px">
   <h2>Привет, ${esc(profile.name||"ученик")}</h2>
-  <p class="lead">Дни открываются по очереди: следующий станет доступен, когда закроешь теорию и все шаги практики предыдущего. Готовую практику сдавай на проверку прямо в карточке дня.</p>
+  <p class="lead">${profile.is_admin?"Ты админ: тебе открыты все дни. Ученики видят их по очереди.":"Дни открываются по очереди: следующий станет доступен, когда закроешь теорию и все шаги практики предыдущего. Готовую практику сдавай на проверку прямо в карточке дня."}</p>
   <div class="hero">
    <div class="card"><div class="small">Твой прогресс</div><div class="big" style="margin-top:10px">${p}%</div><div class="bar"><i style="width:${p}%"></i></div><div class="small">Пройдено ${o} из ${t} пунктов</div>
     <div class="dots">${lessons.map((L,i)=>{const ks=keys(L),c=ks.filter(k=>prog[k]).length;return `<a href="#day-${L.day}" class="${c===ks.length?"done":""} ${unlocked(i)?"":"lock"}"><b>${L.day}</b>${unlocked(i)?c+"/"+ks.length:"закрыт"}</a>`}).join("")}</div></div>
@@ -335,7 +357,7 @@ function dayHtml(L,i){
  if(!open)return `<article class="day locked" id="day-${L.day}"><div class="dh"><div class="dn">${L.day}</div><div><div class="small">День ${L.day} · закрыт</div><h3>${esc(L.title)}</h3><p class="small" style="margin:6px 0 0">Откроется, когда закончишь день ${L.day-1}.</p></div></div></article>`;
  const t=tab[L.day]||"t";
  const ck=(k,inner)=>`<label class="chk"><input type="checkbox" data-k="${k}" ${prog[k]?"checked":""}><span>${inner}</span></label>`;
- const theory=`<div class="th">${(L.theory||[]).map(x=>`<div class="tb"><h4>${esc(x[0])}</h4>${safeHtml(x[1])}</div>`).join("")}</div>
+ const theory=`${videosHtml(L)}<div class="th">${(L.theory||[]).map(x=>`<div class="tb"><h4>${esc(x[0])}</h4>${safeHtml(x[1])}</div>`).join("")}</div>${filesHtml(L)}
   ${(L.quiz||[]).length?`<div class="quiz"><h4>Проверь себя</h4><p class="small" style="margin:0 0 6px">Сначала ответь сам, потом открой ответ.</p>${L.quiz.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</div>`:""}
   <div style="margin-top:14px">${ck("r"+L.day,"<b>Теорию прочитал, на вопросы ответил</b><small>Теперь переходи к практике</small>")}</div>`;
  const tpl=L.template?`<h5>Шаблон</h5><div class="tpl">${esc(L.template)}</div><button type="button" class="btn ghost sm" data-copy="${L.day}">Скопировать</button>`:"";
@@ -375,6 +397,8 @@ view.addEventListener("change",async e=>{
 view.addEventListener("click",async e=>{
  const b=e.target.closest("[data-t]");
  if(b){tab[b.dataset.d]=b.dataset.t;const art=b.closest(".day");art.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",x===b));const p=art.querySelectorAll(".pane");p[0].hidden=b.dataset.t!=="t";p[1].hidden=b.dataset.t!=="p";return}
+ const fb=e.target.closest("[data-file]");
+ if(fb){const {data,error}=await sb.storage.from("materials").createSignedUrl(fb.dataset.file,600,{download:true});if(error||!data){toast("Файл не открылся");return}location.href=data.signedUrl;return}
  const c=e.target.closest("[data-copy]");
  if(c){const L=lessons.find(x=>x.day==c.dataset.copy);try{await navigator.clipboard.writeText(L.template);c.textContent="Скопировано"}catch(err){c.textContent="Выдели текст вручную"}return}
  const s=e.target.closest("[data-st]");
@@ -474,13 +498,17 @@ async function drawReview(v){
 let edDay=null;
 function drawEditor(v){
  if(edDay==null&&lessons.length)edDay=lessons[0].day;
- const L=lessons.find(x=>x.day===edDay)||{day:(lessons.at(-1)?.day||0)+1,title:"",theory:[],quiz:[],proj:"",pdesc:"",steps:[],done:[],tips:[],template:""};
+ const L=lessons.find(x=>x.day===edDay)||{day:(lessons.at(-1)?.day||0)+1,title:"",videos:[],files:[],theory:[],quiz:[],proj:"",pdesc:"",steps:[],done:[],tips:[],template:""};
  const pairs=(name,arr,a,b,bArea)=>`<div class="ed" data-list="${name}">${(arr||[]).map(x=>pairRow(a,b,x[0],x[1],bArea)).join("")}<button type="button" class="btn ghost sm" data-add="${name}" data-a="${a}" data-b="${b}" data-area="${bArea?1:0}" style="justify-self:start">+ Добавить</button></div>`;
  v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Редактор уроков</h2><p class="lead">Изменения сразу видят все ученики. Если поменять число шагов практики, у учеников могут сдвинуться галочки этого дня.</p>
   <div class="row" style="margin-top:20px;justify-content:flex-start"><div class="seg" style="flex-wrap:wrap">${lessons.map(x=>`<button type="button" data-ed="${x.day}" aria-selected="${x.day===edDay}">День ${x.day}</button>`).join("")}<button type="button" data-ed="new" aria-selected="${!lessons.find(x=>x.day===edDay)}">+ Новый день</button></div></div>
   <form id="edf" class="card ed" style="margin-top:20px" data-day="${L.day}">
    <label>Номер дня<input type="number" name="day" value="${L.day}" min="1" required></label>
    <label>Название дня<input type="text" name="title" value="${esc(L.title)}" required></label>
+   <h4 style="font-size:20px;margin-top:10px">Видео</h4><p class="small" style="margin:0">Ссылка на ролик VK Видео, Rutube или YouTube. Можно вставить и код встраивания целиком. Видео показывается вверху теории.</p>${pairs("videos",L.videos,"Название видео","Ссылка на видео",false)}
+   <h4 style="font-size:20px;margin-top:10px">Материалы</h4><p class="small" style="margin:0">PDF, шаблоны, картинки, архивы. До 50 МБ на файл. Файлы видят только вошедшие ученики.</p>
+   <div class="ed" id="flist">${(L.files||[]).map(f=>`<div class="edrow" data-fp="${esc(f.path)}"><div><b>${esc(f.name)}</b> <span class="small">${fsize(f.size||0)}</span></div><button type="button" class="x" data-rmfile="${esc(f.path)}" aria-label="Удалить файл">✕</button></div>`).join("")}</div>
+   ${lessons.find(x=>x.day===edDay)?`<label class="btn ghost sm" style="display:inline-flex;align-items:center;justify-self:start;cursor:pointer">+ Загрузить файлы<input type="file" id="fup" multiple hidden></label><span class="small" id="fst"></span>`:`<p class="small">Сначала сохрани день, потом загружай файлы.</p>`}
    <h4 style="font-size:20px;margin-top:10px">Теория</h4><p class="small" style="margin:0">Текст блока можно размечать: &lt;p&gt;абзац&lt;/p&gt;, &lt;b&gt;жирный&lt;/b&gt;, &lt;span class="hl"&gt;акцент&lt;/span&gt;, &lt;br&gt;.</p>${pairs("theory",L.theory,"Заголовок блока","Текст",true)}
    <h4 style="font-size:20px;margin-top:10px">Проверь себя</h4>${pairs("quiz",L.quiz,"Вопрос","Ответ",false)}
    <h4 style="font-size:20px;margin-top:10px">Практика</h4>
@@ -495,7 +523,15 @@ function drawEditor(v){
   <div class="card" style="margin-top:20px"><div class="row"><span class="small">Вернуть все уроки к исходной версии курса</span><button type="button" class="btn ghost sm" id="reset">Сбросить к стандартным</button></div></div></div>`;
  v.querySelectorAll("[data-ed]").forEach(b=>b.addEventListener("click",()=>{edDay=b.dataset.ed==="new"?-1:+b.dataset.ed;drawEditor(v)}));
  v.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{b.insertAdjacentHTML("beforebegin",pairRow(b.dataset.a,b.dataset.b,"","",b.dataset.area==="1"))}));
- v.querySelector("#edf").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r)r.closest(".edrow").remove()});
+ v.querySelector("#edf").addEventListener("click",async e=>{const r=e.target.closest("[data-rm]");if(r){r.closest(".edrow").remove();return}
+  const rf=e.target.closest("[data-rmfile]");if(rf){const L=lessons.find(x=>x.day===edDay);if(!L)return;const p=rf.dataset.rmfile;
+   await sb.storage.from("materials").remove([p]);const files=(L.files||[]).filter(x=>x.path!==p);const {error}=await sb.from("lessons").update({files}).eq("day",L.day);if(error){toast("Не удалилось");return}L.files=files;rf.closest(".edrow").remove();toast("Файл удалён")}});
+ const fup=$("fup");if(fup)fup.addEventListener("change",async()=>{const L=lessons.find(x=>x.day===edDay);if(!L)return;const st=$("fst");const files=[...(L.files||[])];let n=0;
+  for(const file of fup.files){if(file.size>52428800){toast(file.name+": больше 50 МБ");continue}
+   st.textContent=`Загружаю ${++n} из ${fup.files.length}…`;const safe=file.name.replace(/[^\w.\-]+/g,"_").slice(-80);const path=`day-${L.day}/${Date.now()}-${safe}`;
+   const {error}=await sb.storage.from("materials").upload(path,file,{contentType:file.type||"application/octet-stream"});if(error){toast("Не загрузился: "+file.name);continue}
+   files.push({name:file.name,path,size:file.size})}
+  const {error}=await sb.from("lessons").update({files}).eq("day",L.day);st.textContent="";if(error){toast("Не сохранилось");return}L.files=files;toast("Файлы загружены");drawEditor(view)});
  const dd=$("deld");if(dd)dd.addEventListener("click",async()=>{if(dd.dataset.sure!=="1"){dd.dataset.sure="1";dd.textContent="Точно удалить? Нажми ещё раз";return}
   const {error}=await sb.from("lessons").delete().eq("day",edDay);if(error){toast("Не удалилось");return}lessons=lessons.filter(x=>x.day!==edDay);edDay=lessons[0]?.day??null;toast("День удалён");drawEditor(v)});
  $("reset").addEventListener("click",async e=>{const b=e.target;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Все правки пропадут. Нажми ещё раз";return}
@@ -505,9 +541,9 @@ function pairRow(a,b,va,vb,area){return `<div class="edrow"><div class="f"><inpu
 async function saveLesson(f){
  const list=n=>[...f.querySelectorAll(`[data-list="${n}"] .edrow`)].map(r=>[r.querySelector('[data-p="a"]').value.trim(),r.querySelector('[data-p="b"]').value.trim()]).filter(x=>x[0]||x[1]);
  const lines=n=>f[n].value.split("\n").map(s=>s.trim()).filter(Boolean);
- const day=Math.round(+f.day.value);if(!(day>0)){toast("Номер дня должен быть больше нуля");return}
- const row={day,title:f.title.value.trim(),theory:list("theory"),quiz:list("quiz"),proj:f.proj.value.trim(),pdesc:f.pdesc.value.trim(),steps:list("steps"),done:lines("done"),tips:lines("tips"),template:f.template.value.trim()||null,updated_at:new Date().toISOString()};
- const old=+f.dataset.day;const btn=f.querySelector(".btn");btn.disabled=true;
+ const old=+f.dataset.day; const day=Math.round(+f.day.value);if(!(day>0)){toast("Номер дня должен быть больше нуля");return}
+ const cur=lessons.find(x=>x.day===old);const row={day,title:f.title.value.trim(),videos:list("videos"),files:cur?(cur.files||[]):[],theory:list("theory"),quiz:list("quiz"),proj:f.proj.value.trim(),pdesc:f.pdesc.value.trim(),steps:list("steps"),done:lines("done"),tips:lines("tips"),template:f.template.value.trim()||null,updated_at:new Date().toISOString()};
+ const btn=f.querySelector(".btn");btn.disabled=true;
  const {error}=await sb.from("lessons").upsert(row);
  if(!error&&old!==day&&lessons.find(x=>x.day===old))await sb.from("lessons").delete().eq("day",old);
  btn.disabled=false;if(error){toast("Не сохранилось: "+error.message);return}
