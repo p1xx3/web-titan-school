@@ -254,6 +254,38 @@ details p{margin:0 0 14px;color:var(--mute)}
 .wk div{display:grid;justify-items:center;gap:4px;color:#4b3a57;font-size:13px}
 .wk div span{color:var(--mute)}
 .wk div.on{color:#ff9a3c}.wk div.td span{color:#ff9a3c;font-weight:600}
+.map{position:relative;margin-top:24px;padding:10px 0 30px;background:radial-gradient(600px 400px at 50% 10%,#2c1a38 0%,transparent 70%),var(--bg2);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.mpath{position:absolute;inset:0;pointer-events:none}
+.mpath .pa{fill:none;stroke:#4b3a57;stroke-width:5;stroke-dasharray:2 12;stroke-linecap:round}
+.mpath .pd{fill:none;stroke:var(--rose);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,143,163,.6))}
+.mstart{display:flex;justify-content:center;padding:18px 0 6px;position:relative}
+.mstart span{font:700 14px "Inter Tight";background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 14px}
+.mrow{position:relative;height:140px}
+.mrow.t-boss{height:130px}
+.mn{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);width:min(220px,44vw);text-align:center}
+.mc{display:grid;place-content:center;border-radius:50%;width:76px;height:76px;background:var(--bg3);border:3px solid var(--dusk);font:700 28px "Inter Tight";color:var(--ink);position:relative;transition:transform .2s}
+a.mn:hover .mc{transform:scale(1.08)}
+.mn.t-boss .mc{width:70px;height:70px;border-radius:22px;transform:rotate(45deg);background:#3a1824;border-color:#ff6b6b;color:#ff8f8f}
+.mn.t-boss .mc svg{transform:rotate(-45deg)}
+a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
+.mn.t-final .mc{width:92px;height:92px;background:linear-gradient(135deg,#ffcf6b,#ff8fa3);border-color:#ffe3a3;color:#3a0d1a}
+.mn.done .mc{background:var(--rose);border-color:var(--rose);color:#3a0d1a;box-shadow:0 0 24px rgba(255,143,163,.45)}
+.mn.t-boss.done .mc{background:#8fe3b0;border-color:#8fe3b0;color:#123}
+.mn.wait .mc{border-color:var(--warn);color:var(--warn)}
+.mn.ready.boss .mc{box-shadow:0 0 0 6px rgba(255,107,107,.15),0 0 28px rgba(255,107,107,.5)}
+.mn.lock{opacity:.38;filter:grayscale(1) blur(.3px)}
+.mn.lock.adm{opacity:.55}
+.mn.now .mc::after{content:"";position:absolute;inset:-10px;border-radius:inherit;border:2px solid var(--rose);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+.ml{display:grid;gap:2px;background:rgba(26,15,31,.85);border-radius:12px;padding:6px 10px}
+.ml .mt{font-size:12px;color:var(--mute)}.ml b{font-size:15px;line-height:1.25}.ml .small{font-size:12px}
+@media(max-width:600px){.mc{width:62px;height:62px;font-size:22px}.mn.t-boss .mc{width:56px;height:56px}.mn.t-final .mc{width:76px;height:76px}.ml b{font-size:13px}}
+.boom{position:fixed;inset:0;z-index:70;background:rgba(10,5,14,.88);display:grid;place-items:center;padding:20px;animation:fade .3s}
+.boomc{text-align:center;display:grid;justify-items:center;gap:8px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.boomc .bi{width:110px;height:110px;border-radius:50%;display:grid;place-content:center;background:linear-gradient(135deg,#ffcf6b,#ff8fa3);color:#3a0d1a}
+.boomc .bi svg{width:60px;height:60px}
+.boomc h2{font-weight:700}.boomc p{font:700 28px "Inter Tight";color:var(--rose);margin:0}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes fade{from{opacity:0}}
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:18px}
 .mod{display:flex;flex-direction:column;gap:6px;min-height:220px;padding:22px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .mod:hover{border-color:var(--rose)}
@@ -725,10 +757,69 @@ async function drawSchool(v){
     <div class="card"><div class="row"><b>Мой прогресс</b><span class="small">${doneN} из ${all.length}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${pc}% курса</div></div>
    </div>
   </div>
-  <div class="row" style="margin-top:40px"><h2 style="font-size:32px">Модули</h2>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div>
-  <div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=its.find(x=>!isPassed(x))||its[0];
-   return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>
+  <div class="row" style="margin-top:44px"><h2 style="font-size:32px">Карта пути</h2><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
+  ${mapView==="map"?mapHtml():`<div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=its.find(x=>!isPassed(x))||its[0];
+   return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
  </div>`;
+ if(mapView==="map")requestAnimationFrame(drawPath);celebrate();
+}
+
+/* ---------- карта пути ---------- */
+let mapView=(()=>{try{return localStorage.getItem("wt-map")||"map"}catch(e){return "map"}})();
+const ICON={
+ lock:`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V8a3 3 0 0 0-6 0v2z" fill="currentColor"/></svg>`,
+ boss:`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2c4.4 0 8 3.3 8 7.6 0 2.4-1.1 4.2-2.6 5.4V18a2 2 0 0 1-2 2h-1v2h-2v-2h-1v2h-2v-2H8.6a2 2 0 0 1-2-2v-3C5.1 13.8 4 12 4 9.6 4 5.3 7.6 2 12 2zm-3.5 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 14l-1.2 2h2.4L12 14z" fill="currentColor"/></svg>`,
+ crown:`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7zm2 14h14v2H5v-2z" fill="currentColor"/></svg>`,
+ check:`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z" fill="currentColor"/></svg>`
+};
+function mapNodes(){
+ const mods=V2.mods.slice().sort((a,b)=>a.pos-b.pos);const out=[];let open=true;
+ mods.forEach((m,i)=>{const its=modItems(m.id);const hws=its.filter(x=>x.kind==="homework");const boss=hws[hws.length-1];
+  const rest=its.filter(x=>x!==boss),restDone=rest.length?rest.every(isPassed):true,allDone=its.length&&its.every(isDone);
+  const p=its.length?Math.round(its.filter(isDone).length/its.length*100):0;const f=its.find(x=>!isPassed(x))||its[0];
+  const st=allDone?"done":open?"cur":"lock";
+  out.push({type:"mod",n:i+1,title:m.title,p,st,href:f?"#s-"+f.id:"#school",lessons:its.filter(x=>x.kind==="lesson").length});
+  if(boss){const hs=hwState(boss);const bst=hs==="accepted"?"done":hs==="sent"?"wait":(open&&restDone)?"ready":"lock";
+   out.push({type:"boss",n:i+1,title:boss.title.replace(/^Домашка:\s*/,""),st:bst,href:"#s-"+boss.id,xp:boss.xp,id:boss.id});
+   if(hs!=="accepted")open=false}
+  else if(!allDone)open=false;
+ });
+ const first=orders.length>0;
+ out.push({type:"final",title:"Первый реальный заказ",st:first?"done":open?"ready":"lock",href:"#money"});
+ if(profile.is_admin)out.forEach(n=>{if(n.st==="lock")n.admin=true});
+ return out;
+}
+function mapHtml(){
+ const ns=mapNodes(),X=[22,50,78,50];let cur=ns.findIndex(n=>n.st!=="done");if(cur<0)cur=ns.length-1;
+ return `<div class="map" id="map"><svg class="mpath" id="mpath" aria-hidden="true"></svg>
+  <div class="mstart"><span>Старт</span></div>
+  ${ns.map((n,i)=>{const x=X[i%4],lock=n.st==="lock";const tag=lock&&!n.admin?"div":"a";
+   const ic=n.type==="mod"?(n.st==="done"?ICON.check:lock?ICON.lock:`<b>${n.n}</b>`):n.type==="boss"?(n.st==="done"?ICON.check:ICON.boss):ICON.crown;
+   const sub=n.type==="mod"?(lock?"в тумане":n.st==="done"?"пройден":`${n.p}% · ${n.lessons} уроков`):n.type==="boss"?({done:"повержен",wait:"на проверке у куратора",ready:`готов к бою · +${n.xp} XP`,lock:"закрыт"})[n.st]:(n.st==="done"?"есть!":"финальный босс");
+   return `<div class="mrow t-${n.type}"><${tag} class="mn t-${n.type} ${n.st} ${i===cur?"now":""} ${n.admin?"adm":""}" ${tag==="a"?`href="${esc(n.href)}"`:""} style="left:${x}%" data-i="${i}">
+    <span class="mc">${ic}</span><span class="ml"><span class="mt">${n.type==="mod"?`Модуль ${n.n}`:n.type==="boss"?`Босс модуля ${n.n}`:"Финал"}</span><b>${esc(n.title)}</b><span class="small">${esc(sub)}</span></span></${tag}></div>`}).join("")}
+ </div>${profile.is_admin?`<p class="small" style="margin-top:8px">Тебе как админу открыты все узлы, ученик видит закрытые в тумане.</p>`:""}`;
+}
+function drawPath(){
+ const map=$("map"),svg=$("mpath");if(!map||!svg)return;
+ const r=map.getBoundingClientRect();const pts=[...map.querySelectorAll(".mn .mc")].map(e=>{const b=e.getBoundingClientRect();return [b.left-r.left+b.width/2,b.top-r.top+b.height/2]});
+ const st=map.querySelector(".mstart span").getBoundingClientRect();pts.unshift([st.left-r.left+st.width/2,st.top-r.top+st.height/2]);
+ const nodes=[...map.querySelectorAll(".mn")];const lastDone=nodes.reduce((a,e,i)=>e.classList.contains("done")?i+1:a,0);
+ svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);svg.setAttribute("width",r.width);svg.setAttribute("height",r.height);
+ const seg=(a,b)=>{const my=(a[1]+b[1])/2;return `M${a[0]},${a[1]} C${a[0]},${my} ${b[0]},${my} ${b[0]},${b[1]}`};
+ let all="",done="";for(let i=0;i<pts.length-1;i++){const d=seg(pts[i],pts[i+1]);all+=d;if(i<lastDone)done+=d}
+ svg.innerHTML=`<path d="${all}" class="pa"/><path d="${done}" class="pd"/>`;
+}
+window.addEventListener("resize",()=>{if(route==="school"&&mapView==="map")drawPath()});
+view.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;mapView=b.dataset.view;try{localStorage.setItem("wt-map",mapView)}catch(err){}redraw()});
+function celebrate(){
+ let seen;try{seen=JSON.parse(localStorage.getItem("wt-bosses")||"[]")}catch(e){seen=[]}
+ const beaten=V2.items.filter(x=>x.kind==="homework"&&hwState(x)==="accepted").map(x=>x.id);const fresh=beaten.filter(id=>!seen.includes(id));
+ try{localStorage.setItem("wt-bosses",JSON.stringify(beaten))}catch(e){}
+ if(!fresh.length||!seen.length&&beaten.length>3)return;
+ const it=V2.items.find(x=>x.id===fresh[0]);const o=document.createElement("div");o.className="boom";
+ o.innerHTML=`<div class="boomc"><span class="bi">${ICON.crown}</span><div class="small">Босс повержен</div><h2>${esc(it.title.replace(/^Домашка:\s*/,""))}</h2><p>+${it.xp} XP</p><button class="btn">Дальше</button></div>`;
+ o.addEventListener("click",()=>o.remove());document.body.appendChild(o);
 }
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
 
