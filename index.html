@@ -274,7 +274,9 @@ details p{margin:0 0 14px;color:var(--mute)}
 .ck.half{border-color:var(--warn)}
 .ord{display:flex;flex-direction:column}
 .ord button{background:none;border:0;color:var(--mute);width:28px;height:22px;font-size:12px}
-.kon p{margin:0 0 12px;color:#e7dcef}.kon ul{color:#e7dcef}
+.kon p{margin:0 0 12px;color:#e7dcef}.kon ul,.kon ol{color:#e7dcef;margin:0 0 14px;padding-left:22px}.kon li{margin-bottom:6px}
+.kon p.quote{background:var(--bg3);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:12px 16px;font-style:italic}
+.kon table{margin:0 0 14px}
 .tasks{padding-left:22px;display:grid;gap:10px}.tasks li b{display:block}
 .seg{flex-wrap:wrap}
 .ed label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
@@ -297,7 +299,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rub=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
-const safeHtml=h=>window.DOMPurify?DOMPurify.sanitize(String(h||""),{ALLOWED_TAGS:["p","b","strong","i","em","br","span","kbd","ul","ol","li","a"],ALLOWED_ATTR:["class","href"]}):esc(new DOMParser().parseFromString(String(h||"").replace(/<\/p>|<br\s*\/?>/gi,"\n"),"text/html").body.textContent).replace(/\n/g,"<br>");
+const safeHtml=h=>window.DOMPurify?DOMPurify.sanitize(String(h||""),{ALLOWED_TAGS:["p","b","strong","i","em","br","span","kbd","ul","ol","li","a","table","thead","tbody","tr","th","td"],ALLOWED_ATTR:["class","href"]}):esc(new DOMParser().parseFromString(String(h||"").replace(/<\/p>|<br\s*\/?>/gi,"\n"),"text/html").body.textContent).replace(/\n/g,"<br>");
 const link=u=>/^https:\/\//i.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u);
 const fdate=t=>new Date(t).toLocaleString("ru-RU",{timeZone:"Asia/Krasnoyarsk",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
@@ -638,8 +640,18 @@ async function v2load(force){
  V2.mods=m.data||[];V2.items=i.data||[];V2.done={};(d.data||[]).forEach(r=>V2.done[r.item_id]=r.done_at);V2.subs=s.data||[];
  const ids=V2.subs.map(x=>x.id);V2.hwc=ids.length?((await sb.from("hw_comments").select("*").in("submission_id",ids).order("created_at")).data||[]):[];
  if(profile.is_admin&&!V2.mods.length)await v2seed();
+ if(profile.is_admin)await v2migrate();
  V2.loaded=true;
 }
+async function v2migrate(){try{
+ const m=V2.mods.find(x=>x.title==="Старт на фрилансе");if(!m||modItems(m.id).length>=20)return;
+ const d=await (await fetch("v2-default.json?v=3")).json();const src=d.find(x=>x.title===m.title);if(!src)return;
+ const rows=src.items.map(({id,module_id,...it})=>({...it,module_id:m.id}));
+ let r=await sb.from("items").delete().eq("module_id",m.id);if(r.error)throw r.error;
+ r=await sb.from("items").insert(rows).select();if(r.error)throw r.error;
+ await sb.from("modules").update({descr:src.descr}).eq("id",m.id);m.descr=src.descr;
+ V2.items=V2.items.filter(x=>x.module_id!==m.id).concat(r.data);toast("Модуль «Старт на фрилансе» обновлён");
+}catch(e){toast("Не удалось обновить модуль фриланса")}}
 async function v2seed(){try{
  const d=await (await fetch("v2-default.json")).json();
  const mods=d.map(({items,...m})=>m),items=d.flatMap(m=>m.items);
@@ -648,6 +660,7 @@ async function v2seed(){try{
  V2.mods=mods;V2.items=items;toast("Залил программу: "+mods.length+" модулей");
 }catch(e){toast("Не удалось залить программу")}}
 const modItems=mid=>V2.items.filter(x=>x.module_id===mid).sort((a,b)=>a.pos-b.pos);
+const lnum=it=>modItems(it.module_id).filter(x=>x.kind==="lesson").indexOf(it)+1;
 const ordered=()=>V2.mods.slice().sort((a,b)=>a.pos-b.pos).flatMap(m=>modItems(m.id));
 const hwState=it=>{const s=V2.subs.filter(x=>x.item_id===it.id);if(s.some(x=>x.status==="accepted"))return"accepted";return s.length?s[0].status:null};
 const isDone=it=>it.kind==="homework"?hwState(it)==="accepted":!!V2.done[it.id];
@@ -678,9 +691,9 @@ async function drawSchool(v){
   <div class="dash">
    <div class="cont card">
     ${next?`<div class="ctext"><div class="small"><span style="color:var(--rose);font-weight:600">Продолжить</span> · Модуль ${V2.mods.indexOf(nm)+1}</div><h3>${esc(nm.title)}</h3>
-     <div style="margin-top:auto"><div class="small">${next.kind==="homework"?"Домашнее задание":"Урок "+(modItems(nm.id).indexOf(next)+1)+(next.video?" · Видеоурок":"")}</div><b style="display:block;margin:4px 0 14px">${esc(next.title)}</b>
+     <div style="margin-top:auto"><div class="small">${next.kind==="homework"?"Домашнее задание":"Урок "+lnum(next)+(next.video?" · Видеоурок":"")}</div><b style="display:block;margin:4px 0 14px">${esc(next.title)}</b>
      <a class="go" href="#s-${esc(next.id)}">Продолжить урок <span>→</span></a></div></div>
-     <a class="prev" href="#s-${esc(next.id)}"><div class="small" style="color:#fff;opacity:.8">${next.kind==="homework"?"Домашка":"Урок "+(modItems(nm.id).indexOf(next)+1)}</div><b>${esc(next.title)}</b><span class="play">▶</span></a>`
+     <a class="prev" href="#s-${esc(next.id)}"><div class="small" style="color:#fff;opacity:.8">${next.kind==="homework"?"Домашка":"Урок "+lnum(next)}</div><b>${esc(next.title)}</b><span class="play">▶</span></a>`
     :`<p>Программа пока пустая.</p>`}
    </div>
    <div class="rcol">
@@ -711,10 +724,10 @@ async function drawItem(v,h){
  const src=embedSrc(it.video);
  v.innerHTML=`<div class="wrap v2" style="padding:20px 20px 56px"><div class="lay">
   <div class="main">
-   <div class="crumbs small"><a href="#school">Главная</a> › Модуль ${mi} · ${esc(m.title)} › ${it.kind==="homework"?"Домашка":"Урок "+(idx+1)}</div>
+   <div class="crumbs small"><a href="#school">Главная</a> › Модуль ${mi} · ${esc(m.title)} › ${it.kind==="homework"?"Домашка":"Урок "+lnum(it)}</div>
    ${src?`<div class="frame" style="margin-top:14px"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe></div>`
     :`<div class="novid">${it.kind==="homework"?"Домашнее задание":"Видео к этому уроку скоро появится"}<span class="small">${it.kind==="homework"?"Сделай по шагам и сдай ссылку внизу":"Пока читай конспект ниже"}</span></div>`}
-   <div class="small" style="margin-top:16px">${esc(m.title)} · ${it.kind==="homework"?"домашка":"урок "+(idx+1)} · <span style="color:var(--dusk)">+${it.xp} XP ${it.kind==="homework"?"после проверки":"за урок"}</span>${it.duration?" · "+esc(it.duration):""}</div>
+   <div class="small" style="margin-top:16px">${esc(m.title)} · ${it.kind==="homework"?"домашка":"урок "+lnum(it)} · <span style="color:var(--dusk)">+${it.xp} XP ${it.kind==="homework"?"после проверки":"за урок"}</span>${it.duration?" · "+esc(it.duration):""}</div>
    <div class="row" style="align-items:flex-start;margin-top:6px"><h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:700;flex:1 1 300px">${esc(it.title)}</h2>
     <div class="row" style="gap:8px">${it.kind==="lesson"?`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Урок пройден"}</button>`:""}
      ${prev?`<a class="btn ghost" href="#s-${esc(prev.id)}" aria-label="Предыдущий урок">←</a>`:""}${next?`<a class="btn ghost" href="#s-${esc(next.id)}">Следующий урок →</a>`:""}</div></div>
@@ -726,7 +739,7 @@ async function drawItem(v,h){
   <aside class="sideb card">
    <div class="seg" style="width:100%"><button type="button" aria-selected="true" style="flex:1">Уроки</button></div>
    <label class="small" style="display:block;margin-top:14px">Модуль ${mi}<select id="modsel" style="margin-top:6px">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((x,i)=>`<option value="${esc(x.id)}" ${x.id===m.id?"selected":""}>${i+1}. ${esc(x.title)}</option>`).join("")}</select></label>
-   <ol class="ls">${its.map((x,i)=>`<li class="${x.id===it.id?"cur":""}"><a href="#s-${esc(x.id)}"><span class="ck ${isDone(x)?"on":isPassed(x)?"half":""}"></span><span class="t">${x.kind==="homework"?"":`${i+1} `}${esc(x.title)}</span>${x.kind==="homework"?`<span class="pill">практика</span>`:x.duration?`<span class="small">${esc(x.duration)}</span>`:""}</a>${profile.is_admin?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
+   <ol class="ls">${its.map((x,i)=>`<li class="${x.id===it.id?"cur":""}"><a href="#s-${esc(x.id)}"><span class="ck ${isDone(x)?"on":isPassed(x)?"half":""}"></span><span class="t">${x.kind==="homework"?"":`${lnum(x)} `}${esc(x.title)}</span>${x.kind==="homework"?`<span class="pill">практика</span>`:x.duration?`<span class="small">${esc(x.duration)}</span>`:""}</a>${profile.is_admin?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
    ${profile.is_admin?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn ghost sm" data-v2="addles">+ Урок</button><button class="btn ghost sm" data-v2="addhw">+ Домашка</button><button class="btn ghost sm" data-v2="editmod">Модуль</button></div><div id="modedit"></div>`:""}
   </aside></div></div>`;
  $("modsel").addEventListener("change",e=>{const f=modItems(e.target.value);const t=f.find(x=>!isPassed(x))||f[0];if(t)location.hash="s-"+t.id;else toast("В модуле пока нет уроков")});
