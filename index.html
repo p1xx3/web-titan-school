@@ -919,7 +919,7 @@ view.addEventListener("change",async e=>{
  if(e.target.id!=="avf")return;const file=e.target.files[0];if(!file)return;
  if(file.size>3145728){toast("Фото больше 3 МБ");return}
  const ext=(file.type.split("/")[1]||"jpg").replace("jpeg","jpg");const path=`${me.id}/avatar-${Date.now()}.${ext}`;
- const up=await sb.storage.from("avatars").upload(path,file,{contentType:file.type,upsert:true});if(up.error){toast("Фото не загрузилось");return}
+ const up=await sb.storage.from("avatars").upload(path,file,{contentType:file.type});if(up.error){toast("Фото не загрузилось: "+(up.error.message||""));return}
  const url=AV_PREFIX+path;const old=avSrc(profile);
  const {error}=await sb.from("profiles").update({avatar_url:url}).eq("id",me.id);if(error){toast("Не сохранилось");return}
  if(old)sb.storage.from("avatars").remove([old.slice(AV_PREFIX.length)]);
