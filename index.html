@@ -277,7 +277,18 @@ details p{margin:0 0 14px;color:var(--mute)}
 .kon p{margin:0 0 12px;color:#e7dcef}.kon ul,.kon ol{color:#e7dcef;margin:0 0 14px;padding-left:22px}.kon li{margin-bottom:6px}
 .kon p.quote{background:var(--bg3);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:12px 16px;font-style:italic}
 .kon table{margin:0 0 14px}
-.tasks{padding-left:22px;display:grid;gap:10px}.tasks li b{display:block}
+.tasks{padding-left:22px;display:grid;gap:12px}.tasks li b{display:block}
+.hwf{display:grid;gap:10px}
+.drop{display:grid;place-items:center;gap:4px;text-align:center;min-height:120px;border:2px dashed var(--dusk);border-radius:16px;padding:16px;cursor:pointer;background:var(--bg3)}
+.drop.on,.drop:hover{border-color:var(--rose)}
+.thumbs,.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.th1{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg3)}
+.th1 img,.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.th1 .x{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6);border-radius:50%;min-width:32px;min-height:32px;color:#fff}
+.gal{margin-top:10px}
+.gi{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--bg);cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(10,5,14,.92);display:grid;place-items:center;gap:12px;padding:20px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:85vh;border-radius:12px}
 .seg{flex-wrap:wrap}
 .ed label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .edrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;background:var(--bg3);border-radius:14px;padding:12px}
@@ -570,7 +581,7 @@ async function drawReview(v){
  v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Проверка</h2><p class="lead">Открой ссылку, посмотри сайт на компьютере и с телефона, оставь комментарий и прими работу или верни на доработку.</p>
   <h3 style="font-size:24px;margin-top:28px">Ждут проверки · ${by("sent").length}</h3>${by("sent").map(block).join("")||"<p class='small'>Всё проверено.</p>"}
   <details style="margin-top:28px"><summary>Проверенные · ${by("done").length}</summary>${by("done").map(block).join("")}</details><div id="v2rev"></div></div>`;
- try{$("v2rev").innerHTML=await v2review()}catch(e){}
+ try{$("v2rev").innerHTML=await v2review();hydrate($("v2rev"))}catch(e){}
 }
 
 /* ---------- admin: lesson editor ---------- */
@@ -634,8 +645,9 @@ const V2={mods:[],items:[],done:{},subs:[],hwc:[],loaded:false};
 const LEVELS=[[0,"Новичок"],[300,"Стажёр"],[800,"Джун"],[1500,"Джун+"],[2500,"Мидл"],[4000,"Мидл+"],[6000,"Сеньор"],[9000,"Сеньор+"]];
 const kdate=t=>{const d=new Date(new Date(t).getTime()+TZ);return d.toISOString().slice(0,10)};
 const FLAME=`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5a3 3 0 0 0 6 0c0-1.2-.5-2-1-3 2.5 1 4 3.6 4 6.5A6 6 0 0 1 6 15c0-6 6-7.5 6-13z" fill="currentColor"/></svg>`;
-async function v2load(force){
- if(V2.loaded&&!force)return;
+let v2p=null;
+async function v2load(force){if(V2.loaded&&!force)return;if(v2p)return v2p;v2p=v2loadReal().finally(()=>{v2p=null});return v2p}
+async function v2loadReal(){
  const [m,i,d,s]=await Promise.all([sb.from("modules").select("*").order("pos"),sb.from("items").select("*").order("pos"),sb.from("item_done").select("item_id,done_at").eq("user_id",me.id),sb.from("hw_submissions").select("*").eq("user_id",me.id).order("created_at",{ascending:false})]);
  V2.mods=m.data||[];V2.items=i.data||[];V2.done={};(d.data||[]).forEach(r=>V2.done[r.item_id]=r.done_at);V2.subs=s.data||[];
  const ids=V2.subs.map(x=>x.id);V2.hwc=ids.length?((await sb.from("hw_comments").select("*").in("submission_id",ids).order("created_at")).data||[]):[];
@@ -643,7 +655,14 @@ async function v2load(force){
  if(profile.is_admin)await v2migrate();
  V2.loaded=true;
 }
-async function v2migrate(){try{
+async function v2migrate(){
+ try{const seen={},dup=[];V2.items.slice().sort((a,b)=>a.id<b.id?-1:1).forEach(x=>{const k=x.module_id+"|"+x.pos+"|"+x.title;if(seen[k])dup.push(x.id);else seen[k]=1});
+  if(dup.length){const r=await sb.from("items").delete().in("id",dup);if(!r.error)V2.items=V2.items.filter(x=>!dup.includes(x.id))}}catch(e){}
+ try{const need=V2.items.filter(x=>x.kind==="homework"&&!String(x.body||"").includes("<!--hw2-->"));
+  if(need.length){const U=await (await fetch("hw-update.json?v=1")).json();let n=0;
+   for(const it of need){const u=U[it.title];if(!u)continue;const row=u.append?{body:(it.body||"")+u.append}:{body:u.body,task:u.task};const r=await sb.from("items").update(row).eq("id",it.id);if(!r.error){Object.assign(it,row);n++}}
+   if(n)toast("Домашки обновлены: "+n)}}catch(e){}
+ try{
  const m=V2.mods.find(x=>x.title==="Старт на фрилансе");if(!m||modItems(m.id).length>=20)return;
  const d=await (await fetch("v2-default.json?v=3")).json();const src=d.find(x=>x.title===m.title);if(!src)return;
  const rows=src.items.map(({id,module_id,...it})=>({...it,module_id:m.id}));
@@ -726,7 +745,7 @@ async function drawItem(v,h){
   <div class="main">
    <div class="crumbs small"><a href="#school">Главная</a> › Модуль ${mi} · ${esc(m.title)} › ${it.kind==="homework"?"Домашка":"Урок "+lnum(it)}</div>
    ${src?`<div class="frame" style="margin-top:14px"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe></div>`
-    :`<div class="novid">${it.kind==="homework"?"Домашнее задание":"Видео к этому уроку скоро появится"}<span class="small">${it.kind==="homework"?"Сделай по шагам и сдай ссылку внизу":"Пока читай конспект ниже"}</span></div>`}
+    :`<div class="novid">${it.kind==="homework"?"Домашнее задание":"Видео к этому уроку скоро появится"}<span class="small">${it.kind==="homework"?"Сделай по шагам и прикрепи скриншоты внизу":"Пока читай конспект ниже"}</span></div>`}
    <div class="small" style="margin-top:16px">${esc(m.title)} · ${it.kind==="homework"?"домашка":"урок "+lnum(it)} · <span style="color:var(--dusk)">+${it.xp} XP ${it.kind==="homework"?"после проверки":"за урок"}</span>${it.duration?" · "+esc(it.duration):""}</div>
    <div class="row" style="align-items:flex-start;margin-top:6px"><h2 style="font-size:clamp(26px,3.6vw,36px);font-weight:700;flex:1 1 300px">${esc(it.title)}</h2>
     <div class="row" style="gap:8px">${it.kind==="lesson"?`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Урок пройден"}</button>`:""}
@@ -754,9 +773,12 @@ function drawPane(it){
   if(it.kind==="homework"){
    h+=(it.task||[]).length?`<h4 style="font-size:20px;margin-top:22px">Что сделать</h4><ol class="tasks">${it.task.map(s=>`<li><b>${esc(s[0])}</b><span class="small">${esc(s[1])}</span></li>`).join("")}</ol>`:"";
    const mine=V2.subs.filter(s=>s.item_id===it.id);
-   h+=`<div class="submit"><h4 style="font-size:20px">Сдать домашку</h4><form class="sf" data-hw="${esc(it.id)}"><input type="url" name="url" placeholder="https://…" required><input type="text" name="note" placeholder="Комментарий (необязательно)" maxlength="1000"><button class="btn">Отправить</button></form>${mine.map(s=>hwHtml(s,false)).join("")}</div>`;
+   h+=`<div class="submit"><h4 style="font-size:20px">Сдать домашку</h4><p class="small" style="margin:4px 0 12px">Прикрепи скриншоты (до 10 штук), а если есть, добавь ссылку и комментарий.</p>
+    <form class="hwf" data-hw="${esc(it.id)}"><label class="drop" id="drop"><input type="file" name="pics" accept="image/*" multiple hidden><b>+ Добавить скриншоты</b><span class="small">Нажми или перетащи сюда картинки</span></label><div class="thumbs" id="thumbs"></div>
+     <input type="url" name="url" placeholder="Ссылка (необязательно): https://…"><input type="text" name="note" placeholder="Комментарий куратору (необязательно)" maxlength="1000"><button class="btn">Отправить на проверку</button><span class="small" id="hwst"></span></form>
+    ${mine.map(s=>hwHtml(s,false)).join("")}</div>`;
   }
-  p.innerHTML=h;return;
+  p.innerHTML=h;hydrate(p);bindPics(p);return;
  }
  if(v2tab==="disc"){p.innerHTML=`<p class="small">Загружаю…</p>`;
   sb.from("discussions").select("*").eq("item_id",it.id).order("created_at").then(({data})=>{
@@ -773,7 +795,8 @@ function drawPane(it){
 function hwHtml(s,adminView){
  const st=STATUS[s.status]||STATUS.sent;const cs=V2.hwc.filter(c=>c.submission_id===s.id);
  return `<div class="sub" data-hsid="${esc(s.id)}"><div class="row"><span class="pill ${st[1]}">${st[0]}</span><span class="small">${fdate(s.created_at)}</span></div>
-  <div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
+  ${(s.files||[]).length?`<div class="gal">${s.files.map(f=>`<button type="button" class="gi" data-full="${esc(f.path)}"><img data-hwimg="${esc(f.path)}" alt=""></button>`).join("")}</div>`:""}
+  ${s.url?`<div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>`:""}${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
   ${cs.map(c=>`<div class="cm ${c.author_id!==s.user_id?"adm":""}"><div class="who">${c.author_id!==s.user_id?"Куратор":"Ученик"} · ${fdate(c.created_at)}</div>${esc(c.body)}</div>`).join("")}
   ${adminView?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn sm" data-hst="accepted">Принять</button><button class="btn ghost sm" data-hst="redo">На доработку</button></div>`:""}
   <form class="cmf" data-hcm="${esc(s.id)}"><input type="text" name="body" placeholder="${adminView?"Комментарий ученику":"Ответить куратору"}" maxlength="4000" required><button class="btn sm">Отправить</button></form></div>`;
@@ -834,12 +857,39 @@ view.addEventListener("submit",async e=>{
   btn.disabled=true;const {error}=await sb.from("items").update(row).eq("id",it.id);btn.disabled=false;if(error){toast("Не сохранилось: "+error.message);return}Object.assign(it,row);v2edit=false;toast("Сохранено");redraw();return}
  if(f.id==="mef"&&it){e.preventDefault();const m=V2.mods.find(x=>x.id===it.module_id);const row={title:f.title.value.trim(),descr:f.descr.value.trim(),pos:Math.round(+f.pos.value||0)};const {error}=await sb.from("modules").update(row).eq("id",m.id);if(error){toast("Не сохранилось");return}Object.assign(m,row);toast("Модуль сохранён");redraw();return}
  if(f.dataset.disc){e.preventDefault();const body=f.body.value.trim();if(!body)return;btn.disabled=true;const {error}=await sb.from("discussions").insert({item_id:f.dataset.disc,user_id:me.id,body});btn.disabled=false;if(error){toast("Не отправилось");return}if(it)drawPane(it);return}
- if(f.dataset.hw){e.preventDefault();const url=f.url.value.trim(),note=f.note.value.trim();if(!/^https:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
-  btn.disabled=true;const {data,error}=await sb.from("hw_submissions").insert({user_id:me.id,item_id:f.dataset.hw,url,note:note||null}).select().single();btn.disabled=false;if(error){toast("Не отправилось");return}V2.subs.unshift(data);toast("Домашка отправлена на проверку");redraw();return}
+ if(f.dataset.hw){e.preventDefault();const url=f.url.value.trim(),note=f.note.value.trim(),sb2=f.querySelector(".btn");
+  if(url&&!/^https:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
+  if(!pics.length&&!url){toast("Прикрепи скриншоты или добавь ссылку");return}
+  sb2.disabled=true;const st=$("hwst");const files=[];
+  for(let i=0;i<pics.length;i++){st.textContent=`Загружаю ${i+1} из ${pics.length}…`;const blob=await shrink(pics[i]);
+   const path=`${me.id}/${f.dataset.hw}/${Date.now()}-${i}.jpg`;const r=await sb.storage.from("homework").upload(path,blob,{contentType:"image/jpeg"});
+   if(r.error){st.textContent="";sb2.disabled=false;toast("Не загрузился скриншот "+(i+1));return}files.push({path,name:pics[i].name})}
+  st.textContent="";const {data,error}=await sb.from("hw_submissions").insert({user_id:me.id,item_id:f.dataset.hw,url:url||null,note:note||null,files}).select().single();sb2.disabled=false;
+  if(error){toast("Не отправилось");return}pics=[];V2.subs.unshift(data);toast("Домашка отправлена на проверку");redraw();return}
  if(f.dataset.hcm){e.preventDefault();const body=f.body.value.trim();if(!body)return;btn.disabled=true;const {data,error}=await sb.from("hw_comments").insert({submission_id:f.dataset.hcm,author_id:me.id,body}).select().single();btn.disabled=false;if(error){toast("Не отправилось");return}V2.hwc.push(data);redraw();return}
 },true);
 const curItem=()=>route==="item"?V2.items.find(x=>x.id===location.hash.slice(3)):null;
 function redraw(){const y=scrollY;go().then(()=>scrollTo(0,y))}
+
+/* ---------- фото домашек ---------- */
+let pics=[];
+function bindPics(root){const inp=root.querySelector('.hwf input[name=pics]');if(!inp)return;pics=[];const drop=$("drop");
+ const add=fl=>{for(const f of fl){if(!f.type.startsWith("image/"))continue;if(pics.length>=10){toast("Не больше 10 скриншотов");break}pics.push(f)}drawThumbs()};
+ inp.addEventListener("change",()=>{add(inp.files);inp.value=""});
+ drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("on")});drop.addEventListener("dragleave",()=>drop.classList.remove("on"));
+ drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("on");add(e.dataTransfer.files)});
+ root.addEventListener("paste",e=>{const fl=[...(e.clipboardData?.files||[])];if(fl.length)add(fl)});}
+function drawThumbs(){const t=$("thumbs");if(!t)return;t.innerHTML=pics.map((f,i)=>`<div class="th1"><img src="${URL.createObjectURL(f)}" alt=""><button type="button" class="x" data-rmpic="${i}" aria-label="Убрать">✕</button></div>`).join("");
+ t.querySelectorAll("[data-rmpic]").forEach(b=>b.addEventListener("click",()=>{pics.splice(+b.dataset.rmpic,1);drawThumbs()}))}
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.85);URL.revokeObjectURL(img.src)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+const signed={};
+async function hydrate(root){const els=[...root.querySelectorAll("img[data-hwimg]")];const need=[...new Set(els.map(e=>e.dataset.hwimg).filter(p=>!signed[p]))];
+ if(need.length){const {data}=await sb.storage.from("homework").createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)signed[d.path]=d.signedUrl})}
+ els.forEach(e=>{if(signed[e.dataset.hwimg])e.src=signed[e.dataset.hwimg]})}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-full]");if(!g)return;const u=signed[g.dataset.full];if(!u)return;
+ const o=document.createElement("div");o.className="lb";o.innerHTML=`<img src="${esc(u)}" alt=""><button type="button" class="btn ghost sm">Закрыть</button>`;o.addEventListener("click",()=>o.remove());document.body.appendChild(o)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".lb").forEach(x=>x.remove())});
 
 /* ---------- v2 review (admin) ---------- */
 async function v2review(){
