@@ -465,7 +465,7 @@ function drawLearn(v){
   <div class="days" id="days">${lessons.map((L,i)=>dayHtml(L,i)).join("")}</div>
   <div style="height:40px"></div></div>`;
  $("jumpw").innerHTML=lessons.map((L,i)=>`<a href="#day-${L.day}" class="${unlocked(i)?"":"lock"}">${dayDone(L)?"✓ ":""}День ${L.day}</a>`).join("")+`<a href="#money">Заработок</a>`;
- tick();
+ tick();bindPics(v);hydrate(v);
 }
 function goalCard(){
  const sum=orders.reduce((a,o)=>a+o.amount,0),goal=profile.goal,left=Math.max(0,goal-sum);
@@ -486,8 +486,8 @@ function dayHtml(L,i){
  const practice=`<div class="proj"><div><h4 style="font-size:22px">${esc(L.proj)}</h4><p class="small" style="margin:4px 0 10px">${esc(L.pdesc)}</p>
    ${(L.steps||[]).map((s,j)=>ck(L.day+"-"+j,`<b>${esc(s[0])}</b><small>${esc(s[1])}</small>`)).join("")}</div>
    <div class="side">${(L.done||[]).length?`<h5>Готово, если</h5><ul>${L.done.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${(L.tips||[]).length?`<h5>Подсказки</h5><ul>${L.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${tpl}</div></div>
-  <div class="submit"><h4 style="font-size:20px">Сдать работу</h4><p class="small" style="margin:4px 0 0">Ссылка на опубликованный сайт и пара слов, что получилось и где застрял.</p>
-   <form class="sf" data-sub="${L.day}"><input type="url" name="url" placeholder="https://…tilda.ws" required><input type="text" name="note" placeholder="Комментарий (необязательно)" maxlength="1000"><button class="btn">Отправить</button></form>
+  <div class="submit"><h4 style="font-size:20px">Сдать работу</h4><p class="small" style="margin:4px 0 0">Прикрепи скриншоты работы. Ссылку и пару слов о том, что получилось и где застрял, можно добавить по желанию.</p>
+   <form class="hwf" data-sub="${L.day}" style="margin-top:12px">${picsField()}<input type="url" name="url" placeholder="Ссылка (необязательно): https://…tilda.ws"><input type="text" name="note" placeholder="Комментарий (необязательно)" maxlength="1000"><button class="btn">Отправить на проверку</button><span class="small hwst"></span></form>
    ${mysubs.map(subHtml).join("")}</div>`;
  return `<article class="day ${dayDone(L)?"done":""}" id="day-${L.day}">
   <div class="dh"><div class="dn">${L.day}</div><div><div class="small">День ${L.day}</div><h3>${esc(L.title)}</h3></div>
@@ -497,7 +497,7 @@ function dayHtml(L,i){
 function subHtml(s,adminView){
  const st=STATUS[s.status]||STATUS.sent;const cs=comments.filter(c=>c.submission_id===s.id);
  return `<div class="sub" data-sid="${esc(s.id)}"><div class="row"><span class="pill ${st[1]}">${st[0]}</span><span class="small">${fdate(s.created_at)}</span></div>
-  <div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
+  ${galHtml(s)}${s.url?`<div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>`:""}${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
   ${cs.map(c=>`<div class="cm ${c.author_id!==s.user_id?"adm":""}"><div class="who">${c.author_id!==s.user_id?"Куратор":"Ученик"} · ${fdate(c.created_at)}</div>${esc(c.body)}</div>`).join("")}
   ${adminView?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn sm" data-st="accepted">Принять</button><button class="btn ghost sm" data-st="redo">На доработку</button></div>`:""}
   <form class="cmf" data-cm="${esc(s.id)}"><input type="text" name="body" placeholder="${adminView?"Комментарий ученику":"Ответить куратору"}" maxlength="4000" required><button class="btn sm">Отправить</button></form></div>`;
@@ -529,8 +529,10 @@ view.addEventListener("click",async e=>{
 });
 view.addEventListener("submit",async e=>{
  const f=e.target;e.preventDefault();const btn=f.querySelector("button");
- if(f.dataset.sub){const url=f.url.value.trim(),note=f.note.value.trim();if(!/^https:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
-  btn.disabled=true;const {data,error}=await sb.from("submissions").insert({user_id:me.id,day:+f.dataset.sub,url,note:note||null}).select().single();btn.disabled=false;
+ if(f.dataset.sub){const url=f.url.value.trim(),note=f.note.value.trim();if(url&&!/^https:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
+  if(!(PICS.get(f)||[]).length&&!url){toast("Прикрепи скриншоты или добавь ссылку");return}
+  btn.disabled=true;const files=await uploadPics(f,"day-"+f.dataset.sub);if(!files){btn.disabled=false;return}
+  const {data,error}=await sb.from("submissions").insert({user_id:me.id,day:+f.dataset.sub,url:url||null,note:note||null,files}).select().single();btn.disabled=false;
   if(error){toast("Не отправилось");return}subs.unshift(data);tab[f.dataset.sub]="p";const y=scrollY;drawLearn(view);scrollTo(0,y);toast("Работа отправлена на проверку");return}
  if(f.dataset.cm){const body=f.body.value.trim();if(!body)return;btn.disabled=true;
   const {data,error}=await sb.from("comments").insert({submission_id:f.dataset.cm,author_id:me.id,body}).select().single();btn.disabled=false;
@@ -602,6 +604,7 @@ async function drawStudent(v,h){
    <div class="card"><div class="small">Заработок</div><div class="big" style="margin-top:10px;color:var(--rose)">${rub(earn)}</div><div class="bar"><i style="width:${Math.min(100,earn/p.goal*100)}%"></i></div><div class="small">цель ${rub(p.goal)}</div>
     <ul class="orders">${os.map(x=>`<li><span>${esc(x.name)}<br><span class="small">${fdate(x.created_at)}</span></span><b>${esc(rub(x.amount))}</b></li>`).join("")||"<li class='small'>Заказов пока нет</li>"}</ul></div></div>
   <h3 style="font-size:24px;margin-top:32px">Сданные работы</h3>${all.subs.filter(s=>s.user_id===id).map(s=>`<div class="small" style="margin-top:16px">День ${s.day}</div>`+subHtml(s,true)).join("")||"<p class='small'>Пока ничего не сдано.</p>"}</div>`;
+ hydrate(v);
 }
 async function drawReview(v){
  v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Проверка</h2><p class="lead">Загружаю…</p></div>`;
@@ -613,7 +616,7 @@ async function drawReview(v){
  v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Проверка</h2><p class="lead">Открой ссылку, посмотри сайт на компьютере и с телефона, оставь комментарий и прими работу или верни на доработку.</p>
   <h3 style="font-size:24px;margin-top:28px">Ждут проверки · ${by("sent").length}</h3>${by("sent").map(block).join("")||"<p class='small'>Всё проверено.</p>"}
   <details style="margin-top:28px"><summary>Проверенные · ${by("done").length}</summary>${by("done").map(block).join("")}</details><div id="v2rev"></div></div>`;
- try{$("v2rev").innerHTML=await v2review();hydrate($("v2rev"))}catch(e){}
+ hydrate(v);try{$("v2rev").innerHTML=await v2review();hydrate($("v2rev"))}catch(e){}
 }
 
 /* ---------- admin: lesson editor ---------- */
@@ -865,8 +868,8 @@ function drawPane(it){
    h+=(it.task||[]).length?`<h4 style="font-size:20px;margin-top:22px">Что сделать</h4><ol class="tasks">${it.task.map(s=>`<li><b>${esc(s[0])}</b><span class="small">${esc(s[1])}</span></li>`).join("")}</ol>`:"";
    const mine=V2.subs.filter(s=>s.item_id===it.id);
    h+=`<div class="submit"><h4 style="font-size:20px">Сдать домашку</h4><p class="small" style="margin:4px 0 12px">Прикрепи скриншоты (до 10 штук), а если есть, добавь ссылку и комментарий.</p>
-    <form class="hwf" data-hw="${esc(it.id)}"><label class="drop" id="drop"><input type="file" name="pics" accept="image/*" multiple hidden><b>+ Добавить скриншоты</b><span class="small">Нажми или перетащи сюда картинки</span></label><div class="thumbs" id="thumbs"></div>
-     <input type="url" name="url" placeholder="Ссылка (необязательно): https://…"><input type="text" name="note" placeholder="Комментарий куратору (необязательно)" maxlength="1000"><button class="btn">Отправить на проверку</button><span class="small" id="hwst"></span></form>
+    <form class="hwf" data-hw="${esc(it.id)}">${picsField()}
+     <input type="url" name="url" placeholder="Ссылка (необязательно): https://…"><input type="text" name="note" placeholder="Комментарий куратору (необязательно)" maxlength="1000"><button class="btn">Отправить на проверку</button><span class="small hwst"></span></form>
     ${mine.map(s=>hwHtml(s,false)).join("")}</div>`;
   }
   p.innerHTML=h;hydrate(p);bindPics(p);return;
@@ -886,7 +889,7 @@ function drawPane(it){
 function hwHtml(s,adminView){
  const st=STATUS[s.status]||STATUS.sent;const cs=V2.hwc.filter(c=>c.submission_id===s.id);
  return `<div class="sub" data-hsid="${esc(s.id)}"><div class="row"><span class="pill ${st[1]}">${st[0]}</span><span class="small">${fdate(s.created_at)}</span></div>
-  ${(s.files||[]).length?`<div class="gal">${s.files.map(f=>`<button type="button" class="gi" data-full="${esc(f.path)}"><img data-hwimg="${esc(f.path)}" alt=""></button>`).join("")}</div>`:""}
+  ${galHtml(s)}
   ${s.url?`<div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>`:""}${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
   ${cs.map(c=>`<div class="cm ${c.author_id!==s.user_id?"adm":""}"><div class="who">${c.author_id!==s.user_id?"Куратор":"Ученик"} · ${fdate(c.created_at)}</div>${esc(c.body)}</div>`).join("")}
   ${adminView?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn sm" data-hst="accepted">Принять</button><button class="btn ghost sm" data-hst="redo">На доработку</button></div>`:""}
@@ -950,28 +953,33 @@ view.addEventListener("submit",async e=>{
  if(f.dataset.disc){e.preventDefault();const body=f.body.value.trim();if(!body)return;btn.disabled=true;const {error}=await sb.from("discussions").insert({item_id:f.dataset.disc,user_id:me.id,body});btn.disabled=false;if(error){toast("Не отправилось");return}if(it)drawPane(it);return}
  if(f.dataset.hw){e.preventDefault();const url=f.url.value.trim(),note=f.note.value.trim(),sb2=f.querySelector(".btn");
   if(url&&!/^https:\/\//i.test(url)){toast("Ссылка должна начинаться с https://");return}
-  if(!pics.length&&!url){toast("Прикрепи скриншоты или добавь ссылку");return}
-  sb2.disabled=true;const st=$("hwst");const files=[];
-  for(let i=0;i<pics.length;i++){st.textContent=`Загружаю ${i+1} из ${pics.length}…`;const blob=await shrink(pics[i]);
-   const path=`${me.id}/${f.dataset.hw}/${Date.now()}-${i}.jpg`;const r=await sb.storage.from("homework").upload(path,blob,{contentType:"image/jpeg"});
-   if(r.error){st.textContent="";sb2.disabled=false;toast("Не загрузился скриншот "+(i+1));return}files.push({path,name:pics[i].name})}
-  st.textContent="";const {data,error}=await sb.from("hw_submissions").insert({user_id:me.id,item_id:f.dataset.hw,url:url||null,note:note||null,files}).select().single();sb2.disabled=false;
-  if(error){toast("Не отправилось");return}pics=[];V2.subs.unshift(data);toast("Домашка отправлена на проверку");redraw();return}
+  if(!(PICS.get(f)||[]).length&&!url){toast("Прикрепи скриншоты или добавь ссылку");return}
+  sb2.disabled=true;const files=await uploadPics(f,f.dataset.hw);if(!files){sb2.disabled=false;return}
+  const {data,error}=await sb.from("hw_submissions").insert({user_id:me.id,item_id:f.dataset.hw,url:url||null,note:note||null,files}).select().single();sb2.disabled=false;
+  if(error){toast("Не отправилось");return}V2.subs.unshift(data);toast("Домашка отправлена на проверку");redraw();return}
  if(f.dataset.hcm){e.preventDefault();const body=f.body.value.trim();if(!body)return;btn.disabled=true;const {data,error}=await sb.from("hw_comments").insert({submission_id:f.dataset.hcm,author_id:me.id,body}).select().single();btn.disabled=false;if(error){toast("Не отправилось");return}V2.hwc.push(data);redraw();return}
 },true);
 const curItem=()=>route==="item"?V2.items.find(x=>x.id===location.hash.slice(3)):null;
 function redraw(){const y=scrollY;go().then(()=>scrollTo(0,y))}
 
 /* ---------- фото домашек ---------- */
-let pics=[];
-function bindPics(root){const inp=root.querySelector('.hwf input[name=pics]');if(!inp)return;pics=[];const drop=$("drop");
- const add=fl=>{for(const f of fl){if(!f.type.startsWith("image/"))continue;if(pics.length>=10){toast("Не больше 10 скриншотов");break}pics.push(f)}drawThumbs()};
+const PICS=new WeakMap();
+const picsField=()=>`<label class="drop"><input type="file" name="pics" accept="image/*" multiple hidden><b>+ Добавить скриншоты</b><span class="small">Нажми, перетащи картинки или вставь через Ctrl+V</span></label><div class="thumbs"></div>`;
+const galHtml=s=>(s.files||[]).length?`<div class="gal">${s.files.map(f=>`<button type="button" class="gi" data-full="${esc(f.path)}"><img data-hwimg="${esc(f.path)}" alt=""></button>`).join("")}</div>`:"";
+function bindPics(root){root.querySelectorAll("form").forEach(f=>{const inp=f.querySelector("input[name=pics]");if(!inp||f.dataset.pb)return;f.dataset.pb="1";PICS.set(f,[]);const drop=f.querySelector(".drop");
+ const add=fl=>{const arr=PICS.get(f);for(const x of fl){if(!x.type.startsWith("image/"))continue;if(arr.length>=10){toast("Не больше 10 скриншотов");break}arr.push(x)}drawThumbs(f)};
  inp.addEventListener("change",()=>{add(inp.files);inp.value=""});
  drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("on")});drop.addEventListener("dragleave",()=>drop.classList.remove("on"));
  drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("on");add(e.dataTransfer.files)});
- root.addEventListener("paste",e=>{const fl=[...(e.clipboardData?.files||[])];if(fl.length)add(fl)});}
-function drawThumbs(){const t=$("thumbs");if(!t)return;t.innerHTML=pics.map((f,i)=>`<div class="th1"><img src="${URL.createObjectURL(f)}" alt=""><button type="button" class="x" data-rmpic="${i}" aria-label="Убрать">✕</button></div>`).join("");
- t.querySelectorAll("[data-rmpic]").forEach(b=>b.addEventListener("click",()=>{pics.splice(+b.dataset.rmpic,1);drawThumbs()}))}
+ f.addEventListener("paste",e=>{const fl=[...(e.clipboardData?.files||[])];if(fl.length){e.preventDefault();add(fl)}});
+ f.tabIndex=-1;drop.addEventListener("click",()=>f.focus({preventScroll:true}))})}
+function drawThumbs(f){const t=f.querySelector(".thumbs");if(!t)return;const arr=PICS.get(f)||[];t.innerHTML=arr.map((x,i)=>`<div class="th1"><img src="${URL.createObjectURL(x)}" alt=""><button type="button" class="x" data-rmpic="${i}" aria-label="Убрать">✕</button></div>`).join("");
+ t.querySelectorAll("[data-rmpic]").forEach(b=>b.addEventListener("click",()=>{arr.splice(+b.dataset.rmpic,1);drawThumbs(f)}))}
+async function uploadPics(f,folder){const arr=PICS.get(f)||[];const st=f.querySelector(".hwst");const files=[];
+ for(let i=0;i<arr.length;i++){if(st)st.textContent=`Загружаю ${i+1} из ${arr.length}…`;const blob=await shrink(arr[i]);
+  const path=`${me.id}/${folder}/${Date.now()}-${i}.jpg`;const r=await sb.storage.from("homework").upload(path,blob,{contentType:"image/jpeg"});
+  if(r.error){if(st)st.textContent="";toast("Не загрузился скриншот "+(i+1));return null}files.push({path,name:arr[i].name})}
+ if(st)st.textContent="";PICS.set(f,[]);return files}
 function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),"image/jpeg",.85);URL.revokeObjectURL(img.src)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
 const signed={};
