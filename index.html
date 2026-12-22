@@ -309,6 +309,11 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 .kon p{margin:0 0 12px;color:#e7dcef}.kon ul,.kon ol{color:#e7dcef;margin:0 0 14px;padding-left:22px}.kon li{margin-bottom:6px}
 .kon p.quote{background:var(--bg3);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:12px 16px;font-style:italic}
 .kon table{margin:0 0 14px}
+.kon pre{position:relative;background:#120a16;border:1px solid var(--line);border-radius:14px;padding:16px;padding-top:40px;overflow-x:auto;margin:0 0 16px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#f1e6f7;tab-size:4}
+.kon pre code{white-space:pre}
+.kon code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.kon .cpy{position:absolute;top:8px;right:8px;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg3);color:var(--mute);font-size:12px}
+.kon p.fname{margin:4px 0 6px;font:600 13px ui-monospace,Menlo,Consolas,monospace;color:var(--rose)}
 .tasks{padding-left:22px;display:grid;gap:12px}.tasks li b{display:block}
 .hwf{display:grid;gap:10px}
 .drop{display:grid;place-items:center;gap:4px;text-align:center;min-height:120px;border:2px dashed var(--dusk);border-radius:16px;padding:16px;cursor:pointer;background:var(--bg3)}
@@ -342,7 +347,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rub=n=>Math.round(n).toLocaleString("ru-RU")+" ₽";
-const safeHtml=h=>window.DOMPurify?DOMPurify.sanitize(String(h||""),{ALLOWED_TAGS:["p","b","strong","i","em","br","span","kbd","ul","ol","li","a","table","thead","tbody","tr","th","td"],ALLOWED_ATTR:["class","href"]}):esc(new DOMParser().parseFromString(String(h||"").replace(/<\/p>|<br\s*\/?>/gi,"\n"),"text/html").body.textContent).replace(/\n/g,"<br>");
+const safeHtml=h=>window.DOMPurify?DOMPurify.sanitize(String(h||""),{ALLOWED_TAGS:["p","b","strong","i","em","br","span","kbd","ul","ol","li","a","table","thead","tbody","tr","th","td","pre","code"],ALLOWED_ATTR:["class","href"]}):esc(new DOMParser().parseFromString(String(h||"").replace(/<\/p>|<br\s*\/?>/gi,"\n"),"text/html").body.textContent).replace(/\n/g,"<br>");
 const link=u=>/^https:\/\//i.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u);
 const fdate=t=>new Date(t).toLocaleString("ru-RU",{timeZone:"Asia/Krasnoyarsk",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
@@ -697,6 +702,11 @@ async function v2migrate(){
   if(need.length){const U=await (await fetch("hw-update.json?v=1")).json();let n=0;
    for(const it of need){const u=U[it.title];if(!u)continue;const row=u.append?{body:(it.body||"")+u.append}:{body:u.body,task:u.task};const r=await sb.from("items").update(row).eq("id",it.id);if(!r.error){Object.assign(it,row);n++}}
    if(n)toast("Домашки обновлены: "+n)}}catch(e){}
+ try{if(!V2.mods.find(x=>x.title==="WordPress на коде")){const d=await (await fetch("v2-default.json?v=4")).json();const src=d.find(x=>x.title==="WordPress на коде");const fl=V2.mods.find(x=>x.title==="Старт на фрилансе");
+   if(src){const pos=fl?fl.pos:Math.max(-1,...V2.mods.map(x=>x.pos))+1;
+    for(const x of V2.mods.filter(x=>x.pos>=pos)){x.pos++;await sb.from("modules").update({pos:x.pos}).eq("id",x.id)}
+    let r=await sb.from("modules").insert({title:src.title,descr:src.descr,pos}).select().single();if(r.error)throw r.error;V2.mods.push(r.data);
+    r=await sb.from("items").insert(src.items.map(({id,module_id,...it})=>({...it,module_id:r.data.id}))).select();if(r.error)throw r.error;V2.items=V2.items.concat(r.data);toast("Добавлен модуль «WordPress на коде»")}}}catch(e){toast("Не удалось добавить модуль WordPress")}
  try{
  const m=V2.mods.find(x=>x.title==="Старт на фрилансе");if(!m||modItems(m.id).length>=20)return;
  const d=await (await fetch("v2-default.json?v=3")).json();const src=d.find(x=>x.title===m.title);if(!src)return;
@@ -872,7 +882,7 @@ function drawPane(it){
      <input type="url" name="url" placeholder="Ссылка (необязательно): https://…"><input type="text" name="note" placeholder="Комментарий куратору (необязательно)" maxlength="1000"><button class="btn">Отправить на проверку</button><span class="small hwst"></span></form>
     ${mine.map(s=>hwHtml(s,false)).join("")}</div>`;
   }
-  p.innerHTML=h;hydrate(p);bindPics(p);return;
+  p.innerHTML=h;hydrate(p);bindPics(p);addCopy(p);return;
  }
  if(v2tab==="disc"){p.innerHTML=`<p class="small">Загружаю…</p>`;
   sb.from("discussions").select("*").eq("item_id",it.id).order("created_at").then(({data})=>{
@@ -962,6 +972,8 @@ view.addEventListener("submit",async e=>{
 const curItem=()=>route==="item"?V2.items.find(x=>x.id===location.hash.slice(3)):null;
 function redraw(){const y=scrollY;go().then(()=>scrollTo(0,y))}
 
+function addCopy(root){root.querySelectorAll(".kon pre").forEach(pre=>{if(pre.querySelector(".cpy"))return;const b=document.createElement("button");b.type="button";b.className="cpy";b.textContent="Скопировать";
+ b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pre.querySelector("code").textContent);b.textContent="Скопировано";setTimeout(()=>b.textContent="Скопировать",1500)}catch(e){b.textContent="Выдели вручную"}});pre.appendChild(b)})}
 /* ---------- фото домашек ---------- */
 const PICS=new WeakMap();
 const picsField=()=>`<label class="drop"><input type="file" name="pics" accept="image/*" multiple hidden><b>+ Добавить скриншоты</b><span class="small">Нажми, перетащи картинки или вставь через Ctrl+V</span></label><div class="thumbs"></div>`;
