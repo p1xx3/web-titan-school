@@ -702,11 +702,17 @@ async function v2migrate(){
   if(need.length){const U=await (await fetch("hw-update.json?v=1")).json();let n=0;
    for(const it of need){const u=U[it.title];if(!u)continue;const row=u.append?{body:(it.body||"")+u.append}:{body:u.body,task:u.task};const r=await sb.from("items").update(row).eq("id",it.id);if(!r.error){Object.assign(it,row);n++}}
    if(n)toast("Домашки обновлены: "+n)}}catch(e){}
- try{if(!V2.mods.find(x=>x.title==="WordPress на коде")){const d=await (await fetch("v2-default.json?v=4")).json();const src=d.find(x=>x.title==="WordPress на коде");const fl=V2.mods.find(x=>x.title==="Старт на фрилансе");
-   if(src){const pos=fl?fl.pos:Math.max(-1,...V2.mods.map(x=>x.pos))+1;
-    for(const x of V2.mods.filter(x=>x.pos>=pos)){x.pos++;await sb.from("modules").update({pos:x.pos}).eq("id",x.id)}
-    let r=await sb.from("modules").insert({title:src.title,descr:src.descr,pos}).select().single();if(r.error)throw r.error;V2.mods.push(r.data);
-    r=await sb.from("items").insert(src.items.map(({id,module_id,...it})=>({...it,module_id:r.data.id}))).select();if(r.error)throw r.error;V2.items=V2.items.concat(r.data);toast("Добавлен модуль «WordPress на коде»")}}}catch(e){toast("Не удалось добавить модуль WordPress")}
+ let D=null;const dflt=async()=>D||(D=await (await fetch("v2-default.json?v=5")).json());
+ const addMod=async(title,before)=>{if(V2.mods.find(x=>x.title===title))return;const src=(await dflt()).find(x=>x.title===title);if(!src)return;
+  const bm=V2.mods.find(x=>x.title===before);const pos=bm?bm.pos:Math.max(-1,...V2.mods.map(x=>x.pos))+1;
+  for(const x of V2.mods.filter(x=>x.pos>=pos)){x.pos++;await sb.from("modules").update({pos:x.pos}).eq("id",x.id)}
+  let r=await sb.from("modules").insert({title:src.title,descr:src.descr,pos}).select().single();if(r.error)throw r.error;V2.mods.push(r.data);
+  r=await sb.from("items").insert(src.items.map(({id,module_id,...it})=>({...it,module_id:r.data.id}))).select();if(r.error)throw r.error;V2.items=V2.items.concat(r.data);toast("Добавлен модуль «"+title+"»")};
+ const addItem=async(modTitle,itemTitle)=>{const m=V2.mods.find(x=>x.title===modTitle);if(!m||modItems(m.id).some(x=>x.title===itemTitle))return;
+  const sm=(await dflt()).find(x=>x.title===modTitle);const src=sm&&sm.items.find(x=>x.title===itemTitle);if(!src)return;
+  for(const x of modItems(m.id).filter(x=>x.pos>=src.pos)){x.pos++;await sb.from("items").update({pos:x.pos}).eq("id",x.id)}
+  const {id,module_id,...it}=src;const r=await sb.from("items").insert({...it,module_id:m.id}).select().single();if(r.error)throw r.error;V2.items.push(r.data)};
+ try{await addMod("WordPress на коде","Старт на фрилансе");await addMod("Вёрстка: HTML и CSS","WordPress на коде");await addItem("WordPress на коде","PHP-минимум для WordPress")}catch(e){toast("Не удалось обновить программу")}
  try{
  const m=V2.mods.find(x=>x.title==="Старт на фрилансе");if(!m||modItems(m.id).length>=20)return;
  const d=await (await fetch("v2-default.json?v=3")).json();const src=d.find(x=>x.title===m.title);if(!src)return;
