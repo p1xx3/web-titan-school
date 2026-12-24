@@ -369,7 +369,7 @@ const STATUS={sent:["На проверке","warn"],accepted:["Принято","
 
 let me=null,profile=null,lessons=[],prog={},subs=[],comments=[],orders=[];
 const tab={};
-let route="learn";
+let route="school";
 
 /* ---------- auth ---------- */
 let mode="in";
@@ -439,9 +439,9 @@ window.addEventListener("hashchange",go);
 async function go(){
  if(!profile)return;
  const h=location.hash.slice(1);
- const valid=["learn","money"].concat(profile.is_admin?["students","review","lessons","school","me"]:[]);
+ const valid=["school","s-","learn","money"].concat(profile.is_admin?["students","review","lessons","me"]:[]);
  const base=h.split("-")[0];
- route=valid.includes(h)?h:(h.startsWith("day-")?"learn":(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")&&profile.is_admin?"item":"learn")));
+ route=valid.includes(h)?h:(h.startsWith("day-")?"learn":(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")?"item":"school")));
  drawTabs();
  const v=$("view");
  await ({learn:drawLearn,money:drawMoney,students:drawStudents,review:drawReview,lessons:drawEditor,student:drawStudent,school:drawSchool,item:drawItem,me:drawMe})[route](v,h);
@@ -450,8 +450,8 @@ async function go(){
 }
 let pending=0;
 function drawTabs(){
- const t=[["learn","Уроки"],["money","Заработок"]];
- if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"],["lessons","Редактор уроков"],["school","Новая школа · бета"]);
+ const t=[["school","Обучение"],["learn","7 дней · архив"],["money","Заработок"]];
+ if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"],["lessons","Редактор уроков"]);
  $("tabs").innerHTML=t.map(([k,n])=>`<a href="#${k}" class="${route===k||(k==="students"&&route==="student")||(k==="school"&&route==="item")?"on":""}">${n}${k==="review"&&pending?`<span class="cnt">${pending}</span>`:""}</a>`).join("");
 }
 
@@ -692,7 +692,6 @@ async function v2loadReal(){
  V2.mods=m.data||[];V2.items=i.data||[];V2.done={};(d.data||[]).forEach(r=>V2.done[r.item_id]=r.done_at);V2.subs=s.data||[];
  const ids=V2.subs.map(x=>x.id);V2.hwc=ids.length?((await sb.from("hw_comments").select("*").in("submission_id",ids).order("created_at")).data||[]):[];
  if(profile.is_admin&&!V2.mods.length)await v2seed();
- if(profile.is_admin)await v2migrate();
  V2.loaded=true;
 }
 async function v2migrate(){
@@ -747,6 +746,18 @@ function streakInfo(){
 function greet(){const h=new Date(Date.now()+TZ).getUTCHours();return h<5?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"}
 
 /* ---------- home ---------- */
+async function v2sync(){
+ const btn=$("v2sync");if(btn){btn.disabled=true;btn.textContent="Синхронизирую…"}
+ try{
+  const data=await (await fetch("v2-default.json?v=7",{cache:"no-store"})).json();
+  const mods=data.map(({items,...m})=>({id:m.id,title:m.title,descr:m.descr,pos:m.pos}));
+  const items=data.flatMap(m=>m.items.map(x=>({id:x.id,module_id:m.id,pos:x.pos,title:x.title,body:x.body,kind:x.kind,duration:x.duration||"",video:x.video||"",quiz:x.quiz||[],task:x.task||[],files:x.files||[],xp:x.xp||50})));
+  const mr=await sb.from("modules").upsert(mods,{onConflict:"id"});if(mr.error)throw mr.error;
+  const ir=await sb.from("items").upsert(items,{onConflict:"id"});if(ir.error)throw ir.error;
+  V2.loaded=false;await v2load();toast("Программа обновлена: 12 модулей, "+items.length+" элементов. Прогресс и домашки сохранены.");await drawSchool($("view"));
+ }catch(e){console.error(e);toast("Ошибка синхронизации: "+(e.message||"проверь права доступа и структуру базы"));}
+ finally{const b=$("v2sync");if(b){b.disabled=false;b.textContent="Обновить программу в базе"}}
+}
 async function drawSchool(v){
  v.innerHTML=`<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю новую школу…</p></div>`;
  await v2load();
@@ -756,7 +767,7 @@ async function drawSchool(v){
  const doneN=all.filter(isDone).length,pc=all.length?Math.round(doneN/all.length*100):0;
  const date=new Date(Date.now()+TZ).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
  v.innerHTML=`<div class="wrap v2" style="padding:28px 20px 56px">
-  <div class="beta">Бета: эту версию видишь только ты. Ученики пока проходят 7 дней.</div>
+  ${profile.is_admin?`<div class="beta">Новая программа станет основной для учеников после синхронизации с базой. Существующий прогресс и отправленные домашние работы не удаляются.</div><button class="btn sm" id="v2sync" style="margin:0 0 18px">Обновить программу в базе</button>`:""}
   <div class="hi"><h2>${greet()}, ${esc(profile.name||"друг")}</h2><span class="small" style="font-size:17px">${esc(date[0].toUpperCase()+date.slice(1))}</span></div>
   <div class="dash">
    <div class="cont card">
@@ -780,7 +791,9 @@ async function drawSchool(v){
   ${mapView==="map"?mapHtml():`<div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=its.find(x=>!isPassed(x))||its[0];
    return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
  </div>`;
- if(mapView==="map")requestAnimationFrame(drawPath);celebrate();
+ if(mapView==="map")requestAnimationFrame(drawPath);
+ const syncBtn=$("v2sync");if(syncBtn)syncBtn.addEventListener("click",v2sync);
+ celebrate();
 }
 
 /* ---------- карта пути ---------- */
