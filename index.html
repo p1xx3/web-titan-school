@@ -749,7 +749,7 @@ function greet(){const h=new Date(Date.now()+TZ).getUTCHours();return h<5?"До�
 async function v2sync(){
  const btn=$("v2sync");if(btn){btn.disabled=true;btn.textContent="Синхронизирую…"}
  try{
-  const data=await (await fetch("v2-default.json?v=7",{cache:"no-store"})).json();
+  const data=await (await fetch("v2-default.json?v=8",{cache:"no-store"})).json();
   const mods=data.map(({items,...m})=>({id:m.id,title:m.title,descr:m.descr,pos:m.pos}));
   const items=data.flatMap(m=>m.items.map(x=>({id:x.id,module_id:m.id,pos:x.pos,title:x.title,body:x.body,kind:x.kind,duration:x.duration||"",video:x.video||"",quiz:x.quiz||[],task:x.task||[],files:x.files||[],xp:x.xp||50})));
   const mr=await sb.from("modules").upsert(mods,{onConflict:"id"});if(mr.error)throw mr.error;
