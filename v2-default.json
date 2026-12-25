@@ -1921,15 +1921,15 @@
       {
         "kind": "lesson",
         "title": "Как устроен WordPress",
-        "body": "<p>WordPress — это движок на PHP и базе данных MySQL. Он хранит контент (страницы, записи, поля) в базе, а как этот контент выглядит, решает <b>тема</b>. Твоя работа как разработчика — писать темы, а не собирать страницы мышкой.</p><p><b>Что где лежит</b></p><pre><code>wp-admin/        ← админка, не трогаем\nwp-includes/     ← ядро, не трогаем\nwp-content/\n  themes/        ← темы, здесь живёт твоя работа\n  plugins/       ← плагины\n  uploads/       ← картинки и файлы из медиатеки\nwp-config.php    ← доступы к базе и настройки</code></pre><p><span class=\"hl\">Правило номер один:</span> никогда не правь файлы ядра (wp-admin, wp-includes). При обновлении WordPress всё перезапишется, и правки пропадут. Всё своё делается в теме или в плагине.</p><p><b>Что в базе</b></p><ul><li><b>wp_posts</b> — все записи: страницы, посты, свои типы записей, меню, вложения.</li><li><b>wp_postmeta</b> — дополнительные поля записей. Сюда пишет ACF.</li><li><b>wp_options</b> — настройки сайта и страница опций ACF.</li><li><b>wp_terms</b> и соседние таблицы — рубрики, метки, свои таксономии.</li></ul><p>Понимать это нужно, чтобы не теряться, когда клиент говорит «пропали данные» или когда переносишь сайт на другой хостинг.</p>",
+        "body": "<h3>Результат урока</h3><p>Понимаешь архитектуру WordPress и различие между контентом, темой и плагинами.</p><h3>Основные части</h3><ul><li><b>Ядро:</b> админка, пользователи, API и базовая логика.</li><li><b>Тема:</b> отвечает за отображение сайта и шаблоны.</li><li><b>Плагины:</b> добавляют отдельную функциональность.</li><li><b>База данных:</b> хранит записи, настройки, пользователей и метаданные.</li><li><b>Медиафайлы:</b> хранятся в файловой системе, а сведения о них — в базе.</li></ul><h3>Как открывается страница</h3><p>Запрос приходит в WordPress, система определяет тип страницы, выбирает подходящий шаблон темы, получает данные и формирует HTML. Поэтому важно понимать и структуру шаблонов, и источник контента.</p><h3>Практика</h3><p>Открой локальную установку WordPress. Найди список страниц, записей, медиафайлов, тем и плагинов. Для учебного проекта объясни, что должно храниться как страница, что как запись, а что должно быть настройкой темы.</p>",
         "quiz": [
           [
-            "Почему нельзя править файлы в wp-includes?",
-            "При обновлении WordPress их перезапишет, и правки пропадут. Всё своё — в теме или плагине."
+            "За что отвечает тема?",
+            "За отображение сайта и шаблоны."
           ],
           [
-            "В какой таблице ACF хранит значения полей записей?",
-            "В wp_postmeta."
+            "Где хранится большая часть контента и настроек?",
+            "В базе данных, а медиафайлы — в файловой системе с записями в базе."
           ]
         ],
         "task": [],
@@ -1937,7 +1937,7 @@
         "id": "6b83ccc6-753e-4f7b-89a1-8a8b1b8d5e51",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 0,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -1946,16 +1946,20 @@
         "xp": 50,
         "quiz": [
           [
-            "Чем echo отличается от return?",
-            "echo выводит на страницу, return возвращает значение из функции, чтобы его можно было использовать дальше."
+            "Какую функцию использовать для безопасного вывода обычного текста?",
+            "esc_html()."
+          ],
+          [
+            "Нужно ли экранировать данные при выводе, даже если они были очищены при вводе?",
+            "Да, экранирование выполняется при выводе с учётом контекста."
           ]
         ],
         "task": [],
         "title": "PHP-минимум для WordPress",
-        "body": "<p>Чтобы писать темы, хватит основ PHP. Код PHP пишется между <b>&lt;?php</b> и <b>?&gt;</b> прямо внутри HTML, сервер выполняет его и отдаёт браузеру готовый HTML.</p><pre><code>&lt;?php\n// переменные начинаются с $\n$name  = &#x27;Егор&#x27;;\n$price = 4500;\n\n// вывод\necho &#x27;Привет, &#x27; . $name;          // точка склеивает строки\necho &quot;Цена: {$price} ₽&quot;;          // в двойных кавычках переменные подставляются\n\n// массивы\n$services = [&#x27;Косметический&#x27;, &#x27;Капитальный&#x27;, &#x27;Дизайнерский&#x27;];\n$card = [&#x27;title&#x27; =&gt; &#x27;Кухня&#x27;, &#x27;price&#x27; =&gt; 120000];   // ассоциативный массив\necho $card[&#x27;title&#x27;];\n\n// условие\nif ($price &gt; 5000) {\n    echo &#x27;Дорого&#x27;;\n} elseif ($price &gt; 0) {\n    echo &#x27;Нормально&#x27;;\n} else {\n    echo &#x27;Бесплатно&#x27;;\n}\n\n// цикл\nforeach ($services as $service) {\n    echo &#x27;&lt;li&gt;&#x27; . $service . &#x27;&lt;/li&gt;&#x27;;\n}\n\n// функция\nfunction format_price($sum) {\n    return number_format($sum, 0, &#x27;&#x27;, &#x27; &#x27;) . &#x27; ₽&#x27;;\n}\necho format_price(120000);   // 120 000 ₽</code></pre><p><b>Как PHP встречается в шаблонах</b></p><pre><code>&lt;ul class=&quot;services&quot;&gt;\n  &lt;?php foreach ($services as $service) : ?&gt;\n    &lt;li class=&quot;services__item&quot;&gt;&lt;?php echo esc_html($service); ?&gt;&lt;/li&gt;\n  &lt;?php endforeach; ?&gt;\n&lt;/ul&gt;\n\n&lt;?php if ($price) : ?&gt;\n  &lt;p class=&quot;price&quot;&gt;от &lt;?php echo esc_html(format_price($price)); ?&gt;&lt;/p&gt;\n&lt;?php endif; ?&gt;</code></pre><p>В шаблонах WordPress используют такую «альтернативную» запись с двоеточием и <b>endforeach / endif</b>: её легче читать внутри HTML.</p><p><span class=\"hl\">Ошибки:</span> если вместо сайта белый экран, значит, в PHP ошибка. В LocalWP включи вывод ошибок: в wp-config.php поставь <i>define('WP_DEBUG', true);</i>, и на странице появится текст ошибки с номером строки. Чаще всего это забытая точка с запятой или скобка.</p>",
+        "body": "<h3>Результат урока</h3><p>Читаешь простой PHP-код темы и безопасно выводишь данные.</p><h3>Базовый синтаксис</h3><pre><code>&lt;?php\\n$name = \"Web Titan\";\\nif (!empty($name)) {\\n  echo esc_html($name);\\n}\\n?&gt;</code></pre><p>Переменные начинаются с $, строки заключаются в кавычки, условия управляют ветвлением, функции переиспользуют логику. PHP выполняется на сервере, посетитель обычно получает результат в виде HTML.</p><h3>Безопасный вывод</h3><ul><li>esc_html() — вывод обычного текста.</li><li>esc_attr() — вывод значения HTML-атрибута.</li><li>esc_url() — вывод URL.</li><li>wp_kses_post() — вывод ограниченного набора разрешённой HTML-разметки.</li></ul><p>Не выводи пользовательские данные напрямую. Экранирование нужно делать в момент вывода с учётом контекста.</p><h3>Практика</h3><p>В шаблоне выведи название сайта и заголовок страницы через подходящие функции WordPress. Проверь, что текст с кавычками и спецсимволами не ломает HTML.</p>",
         "id": "4ffe01d6-747c-4d6b-92e1-17b78e27e790",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": [],
         "pos": 1
@@ -1963,25 +1967,38 @@
       {
         "kind": "lesson",
         "title": "Рабочее место: LocalWP, VS Code, Git",
-        "body": "<p><b>1. LocalWP</b></p><ol><li>Скачай Local с сайта localwp.com и установи.</li><li>Нажми <b>+</b> → «Create a new site», придумай имя, например <i>wt-theme</i>.</li><li>Окружение оставь Preferred, задай логин и пароль админа.</li><li>Нажми <b>WP Admin</b>, и откроется админка твоего локального сайта.</li></ol><p>Файлы сайта лежат в папке <b>Local Sites/имя-сайта/app/public</b>. Кнопка «Go to site folder» в Local сразу её откроет.</p><p><b>2. VS Code</b></p><p>Открой в нём папку <b>wp-content/themes</b>. Поставь расширения: <b>PHP Intelephense</b> (подсказки и ошибки в PHP) и <b>WordPress Snippets</b> (подсказки функций WordPress).</p><p><b>3. Git</b></p><p>Тему храни в Git: сломал — откатился. Внутри папки своей темы выполни:</p><pre><code>git init\ngit add .\ngit commit -m &quot;Старт темы&quot;</code></pre><p>Потом создай репозиторий на GitHub и отправляй туда изменения после каждого рабочего этапа.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Поднимаешь локальный сайт, редактируешь файлы темы и сохраняешь изменения в Git.</p><h3>Рабочий цикл</h3><ol><li>Создай локальную установку WordPress через LocalWP или аналогичную среду.</li><li>Открой папку сайта в VS Code.</li><li>Найди wp-content/themes и создай отдельную папку своей темы.</li><li>Инициализируй Git в папке проекта и добавь .gitignore для временных и секретных файлов.</li><li>Делай небольшие коммиты с понятными сообщениями.</li></ol><h3>Безопасность</h3><p>Не добавляй в Git пароли, production-конфиги, дампы с персональными данными и секретные ключи. Для проекта используй тестовые данные.</p><h3>Практика</h3><p>Создай локальный сайт и пустую тему. Сделай первый коммит «Initial theme structure». Измени файл темы, сделай второй коммит и посмотри историю.</p>",
+        "quiz": [
+          [
+            "Что нельзя коммитить в публичный Git?",
+            "Пароли, токены, production-конфиги и персональные данные."
+          ],
+          [
+            "Зачем делать небольшие коммиты?",
+            "Чтобы понимать историю изменений и проще находить причину ошибок."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "68995ca3-c1e5-41f3-a635-fa3497a90b1d",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 2,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Своя тема с нуля",
-        "body": "<p>Чтобы WordPress увидел тему, нужны всего два файла: <b>style.css</b> с заголовком и <b>index.php</b>. Создай папку <b>wp-content/themes/wt-theme</b> и в ней:</p><p class=\"fname\">style.css</p><pre><code>/*\nTheme Name: WT Theme\nAuthor: Твоё имя\nVersion: 1.0\nText Domain: wt\n*/</code></pre><p class=\"fname\">index.php</p><pre><code>&lt;?php get_header(); ?&gt;\n&lt;main class=&quot;container&quot;&gt;\n  &lt;h1&gt;&lt;?php bloginfo(&#x27;name&#x27;); ?&gt;&lt;/h1&gt;\n&lt;/main&gt;\n&lt;?php get_footer(); ?&gt;</code></pre><p class=\"fname\">functions.php</p><pre><code>&lt;?php\n// Возможности темы\nadd_action(&#x27;after_setup_theme&#x27;, function () {\n    add_theme_support(&#x27;title-tag&#x27;);        // WordPress сам выводит &lt;title&gt;\n    add_theme_support(&#x27;post-thumbnails&#x27;);  // миниатюры у записей\n    add_theme_support(&#x27;html5&#x27;, [&#x27;search-form&#x27;, &#x27;gallery&#x27;, &#x27;caption&#x27;]);\n});</code></pre><p>Зайди в админку: <b>Внешний вид → Темы</b>, найди WT Theme и нажми «Активировать». Пока что сайт пустой, это нормально.</p><p>Хорошая привычка: картинку-превью темы положи в файл <b>screenshot.png</b> размером 1200×900, тогда в списке тем будет красиво.</p>",
+        "body": "<h3>Результат урока</h3><p>Создаёшь минимальную классическую тему WordPress и понимаешь её обязательные файлы.</p><h3>Минимум для распознавания темы</h3><p>В папке темы создай style.css с корректным заголовком темы и index.php. На практике сразу добавляй functions.php, header.php и footer.php, чтобы разделить ответственность.</p><pre><code>/*\\nTheme Name: Web Titan Starter\\nVersion: 1.0.0\\n*/</code></pre><h3>Структура</h3><pre><code>web-titan-starter/\\n  style.css\\n  index.php\\n  functions.php\\n  header.php\\n  footer.php\\n  assets/</code></pre><p>Не копируй код ядра и не редактируй файлы WordPress. Вся разработка должна находиться в собственной теме или плагине.</p><h3>Практика</h3><p>Создай тему, активируй её в админке и выведи базовую HTML-структуру страницы. Проверь, что тема активируется без PHP-ошибок.</p>",
         "quiz": [
           [
-            "Какие два файла минимум нужны для темы?",
+            "Какие файлы нужны минимальной классической теме?",
             "style.css с заголовком темы и index.php."
+          ],
+          [
+            "Можно ли редактировать файлы ядра WordPress?",
+            "Нет, изменения нужно держать в теме или плагине."
           ]
         ],
         "task": [],
@@ -1989,35 +2006,53 @@
         "id": "4ac1bc0e-51e1-4e4d-b15d-bee10868d27f",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 3,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "header.php и footer.php",
-        "body": "<p>Шапку и подвал выносим в отдельные файлы, чтобы не копировать их в каждый шаблон.</p><p class=\"fname\">header.php</p><pre><code>&lt;!doctype html&gt;\n&lt;html &lt;?php language_attributes(); ?&gt;&gt;\n&lt;head&gt;\n  &lt;meta charset=&quot;&lt;?php bloginfo(&#x27;charset&#x27;); ?&gt;&quot;&gt;\n  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;\n  &lt;?php wp_head(); ?&gt;\n&lt;/head&gt;\n&lt;body &lt;?php body_class(); ?&gt;&gt;\n&lt;?php wp_body_open(); ?&gt;\n&lt;header class=&quot;header&quot;&gt;\n  &lt;a class=&quot;logo&quot; href=&quot;&lt;?php echo esc_url(home_url(&#x27;/&#x27;)); ?&gt;&quot;&gt;&lt;?php bloginfo(&#x27;name&#x27;); ?&gt;&lt;/a&gt;\n&lt;/header&gt;</code></pre><p class=\"fname\">footer.php</p><pre><code>&lt;footer class=&quot;footer&quot;&gt;\n  &lt;p&gt;© &lt;?php echo esc_html(date(&#x27;Y&#x27;)); ?&gt; &lt;?php bloginfo(&#x27;name&#x27;); ?&gt;&lt;/p&gt;\n&lt;/footer&gt;\n&lt;?php wp_footer(); ?&gt;\n&lt;/body&gt;\n&lt;/html&gt;</code></pre><p><b>Почему важны wp_head() и wp_footer()</b></p><p>Через них WordPress и плагины подключают стили, скрипты, SEO-теги и панель админа. Если забыть, сломаются плагины и не подключатся твои же стили.</p><p><b>body_class()</b> добавляет к body классы вида <i>home</i>, <i>page-id-5</i>. Удобно, когда нужно поменять стиль только на одной странице.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Выносишь общие части страницы в отдельные шаблоны и используешь стандартные хуки темы.</p><h3>Header</h3><p>В header.php размещаются doctype, открывающие теги html/head/body, wp_head(), шапка и начало основного контейнера. Используй body_class() и language_attributes().</p><h3>Footer</h3><p>В footer.php закрывается основной контейнер, выводится подвал, вызывается wp_footer() перед закрывающим body и html. Эти хуки нужны WordPress и плагинам для подключения ресурсов.</p><h3>Подключение</h3><p>В шаблоне используй get_header() и get_footer(), а не копируй разметку между файлами.</p><h3>Практика</h3><p>Создай общую шапку с названием сайта и навигацией, подвал с контактами и подключи их на главной странице. Проверь, что wp_head() и wp_footer() присутствуют.</p>",
+        "quiz": [
+          [
+            "Зачем нужен wp_head()?",
+            "Чтобы WordPress и плагины могли выводить необходимые ресурсы и метаданные в head."
+          ],
+          [
+            "Где вызывается wp_footer()?",
+            "Перед закрывающим тегом body."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "5a73d729-72fb-49a7-ad55-4e2fd217f8c4",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 4,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Подключаем стили и скрипты",
-        "body": "<p>Стили и скрипты <b>не вставляют</b> руками в header.php. Их регистрируют через хук <b>wp_enqueue_scripts</b>: так WordPress не подключит файл дважды и правильно расставит зависимости.</p><p class=\"fname\">functions.php</p><pre><code>add_action(&#x27;wp_enqueue_scripts&#x27;, function () {\n    $dir = get_template_directory();\n    $uri = get_template_directory_uri();\n\n    wp_enqueue_style(\n        &#x27;wt-main&#x27;,\n        $uri . &#x27;/assets/css/main.css&#x27;,\n        [],\n        filemtime($dir . &#x27;/assets/css/main.css&#x27;) // версия = время изменения файла\n    );\n\n    wp_enqueue_script(\n        &#x27;wt-main&#x27;,\n        $uri . &#x27;/assets/js/main.js&#x27;,\n        [],\n        filemtime($dir . &#x27;/assets/js/main.js&#x27;),\n        [&#x27;in_footer&#x27; =&gt; true, &#x27;strategy&#x27; =&gt; &#x27;defer&#x27;]\n    );\n});</code></pre><p>Версия через <b>filemtime</b> решает вечную проблему «поправил CSS, а у клиента старый»: при каждом изменении файла меняется версия, и браузер скачивает новый.</p><p>Структура папок, к которой стоит привыкнуть:</p><pre><code>wt-theme/\n  assets/\n    css/main.css\n    js/main.js\n    img/\n  template-parts/\n  functions.php\n  header.php\n  footer.php\n  index.php\n  style.css</code></pre><p>Подключать jQuery без нужды не надо: на чистом JS всё работает быстрее.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Подключаешь CSS и JavaScript через API WordPress, а не вставляешь вручную теги в шаблоны.</p><h3>Используй enqueue</h3><pre><code>function wt_enqueue_assets() {\\n  wp_enqueue_style(\\n    'wt-style',\\n    get_stylesheet_uri(),\\n    array(),\\n    wp_get_theme()-&gt;get('Version')\\n  );\\n}\\nadd_action('wp_enqueue_scripts', 'wt_enqueue_assets');</code></pre><p>Для скриптов используй wp_enqueue_script() и указывай зависимости, версию и стратегию загрузки, если это нужно. Не подключай один и тот же файл несколько раз и не вставляй секреты в публичный JavaScript.</p><h3>Практика</h3><p>Подключи style.css через enqueue, создай отдельный файл main.js и подключи его через wp_enqueue_script. Проверь вкладку Network и отсутствие ошибок в консоли.</p>",
+        "quiz": [
+          [
+            "Как правильно подключать ресурсы темы?",
+            "Через wp_enqueue_style() и wp_enqueue_script() на соответствующем хуке."
+          ],
+          [
+            "Почему не стоит вставлять скрипты вручную в каждый шаблон?",
+            "Это создаёт дубли, усложняет управление зависимостями и поддержку."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "50b17c65-877f-47bd-b95e-d9f393c5b379",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 5,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -2059,15 +2094,15 @@
       {
         "kind": "lesson",
         "title": "Иерархия шаблонов",
-        "body": "<p>WordPress сам выбирает, каким файлом темы показать страницу. Он ищет файлы по порядку от самого точного к общему и берёт первый найденный. Последний запасной вариант всегда <b>index.php</b>.</p><ul><li>Главная: <b>front-page.php</b> → home.php → index.php</li><li>Обычная страница: <b>page-{slug}.php</b> (например page-contacts.php) → page-{id}.php → <b>page.php</b> → index.php</li><li>Запись: <b>single-{тип}.php</b> (например single-service.php) → <b>single.php</b> → index.php</li><li>Список записей типа: <b>archive-{тип}.php</b> → archive.php → index.php</li><li>Ошибка: <b>404.php</b></li></ul><p><b>Свой шаблон страницы</b></p><p>Если нужен особый шаблон, который выбирается в админке, создай файл с комментарием в начале:</p><p class=\"fname\">template-landing.php</p><pre><code>&lt;?php\n/* Template Name: Лендинг */\nget_header(); ?&gt;\n&lt;!-- разметка лендинга --&gt;\n&lt;?php get_footer(); ?&gt;</code></pre><p>Теперь при редактировании страницы справа в настройках появится выбор шаблона «Лендинг».</p><p><b>Части шаблона</b></p><p>Повторяющиеся куски (карточка услуги, блок отзывов) выноси в <b>template-parts</b> и подключай так:</p><pre><code>&lt;?php get_template_part(&#x27;template-parts/card&#x27;, &#x27;service&#x27;, [&#x27;post_id&#x27; =&gt; get_the_ID()]); ?&gt;</code></pre><p>Внутри template-parts/card-service.php переданные данные доступны в переменной <b>$args</b>.</p>",
+        "body": "<h3>Результат урока</h3><p>Понимаешь, какой файл WordPress выбирает для разных типов страниц.</p><h3>Принцип</h3><p>WordPress использует Template Hierarchy: сначала ищет более специфичный шаблон, затем постепенно переходит к общим вариантам и в итоге к index.php. Для классической темы важны front-page.php, home.php, page.php, single.php, archive.php, category.php, search.php и 404.php.</p><h3>Как не гадать</h3><p>Определи тип запроса: главная сайта, лента записей, отдельная страница, запись, архив или поиск. Затем сверяйся с официальной схемой Template Hierarchy — порядок зависит от типа запроса.</p><h3>Практика</h3><p>Создай page.php и single.php с разными заголовками-маркерами. Открой страницу и запись, убедись, что подхватываются разные шаблоны.</p>",
         "quiz": [
           [
-            "Каким файлом WordPress покажет главную, если есть front-page.php?",
-            "front-page.php."
+            "Что делает Template Hierarchy?",
+            "Определяет, какой файл темы WordPress использует для конкретного типа запроса."
           ],
           [
-            "Какой файл — последний запасной вариант для всего?",
-            "index.php."
+            "Что происходит, если более специфичный шаблон не найден?",
+            "WordPress переходит к следующему подходящему файлу и в итоге к index.php."
           ]
         ],
         "task": [],
@@ -2075,18 +2110,22 @@
         "id": "ef052136-e1d6-4f2f-a9dd-8b41047acfd1",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 7,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Цикл WordPress и WP_Query",
-        "body": "<p><b>Цикл</b> — это способ вывести записи. На странице записи или в архиве WordPress уже сам подготовил нужные записи, тебе остаётся их перебрать:</p><pre><code>&lt;?php if (have_posts()) : while (have_posts()) : the_post(); ?&gt;\n  &lt;article&gt;\n    &lt;h2&gt;&lt;a href=&quot;&lt;?php the_permalink(); ?&gt;&quot;&gt;&lt;?php the_title(); ?&gt;&lt;/a&gt;&lt;/h2&gt;\n    &lt;?php the_post_thumbnail(&#x27;medium&#x27;); ?&gt;\n    &lt;?php the_excerpt(); ?&gt;\n  &lt;/article&gt;\n&lt;?php endwhile; else : ?&gt;\n  &lt;p&gt;Пока ничего нет.&lt;/p&gt;\n&lt;?php endif; ?&gt;</code></pre><p><b>Свой запрос: WP_Query</b></p><p>Когда нужно вывести записи где угодно, например 3 последних отзыва на главной, делай свой запрос:</p><pre><code>&lt;?php\n$q = new WP_Query([\n    &#x27;post_type&#x27;      =&gt; &#x27;review&#x27;,\n    &#x27;posts_per_page&#x27; =&gt; 3,\n    &#x27;orderby&#x27;        =&gt; &#x27;date&#x27;,\n    &#x27;order&#x27;          =&gt; &#x27;DESC&#x27;,\n]);\nif ($q-&gt;have_posts()) :\n    while ($q-&gt;have_posts()) : $q-&gt;the_post(); ?&gt;\n      &lt;div class=&quot;review&quot;&gt;&lt;?php the_title(); ?&gt;&lt;/div&gt;\n    &lt;?php endwhile;\n    wp_reset_postdata(); // обязательно вернуть всё как было\nendif; ?&gt;</code></pre><p><span class=\"hl\">wp_reset_postdata()</span> после своего цикла обязателен. Без него следующие функции на странице будут думать, что текущая запись — последний отзыв, и всё поедет.</p><p>Чтобы поменять запрос основного цикла (например, 12 услуг на странице архива), не делай новый WP_Query, а используй хук <b>pre_get_posts</b>, о нём урок про хуки.</p>",
+        "body": "<h3>Результат урока</h3><p>Выводишь записи через основной Loop и создаёшь отдельные запросы для списков контента.</p><h3>Основной Loop</h3><pre><code>if ( have_posts() ) {\\n  while ( have_posts() ) {\\n    the_post();\\n    the_title('&lt;h2&gt;', '&lt;/h2&gt;');\\n    the_content();\\n  }\\n}</code></pre><p>Основной запрос уже подготовлен WordPress под текущую страницу. Для отдельной подборки используй WP_Query с аргументами: post_type, posts_per_page, orderby и другие.</p><h3>Не забывай</h3><p>После отдельного запроса восстанови глобальное состояние через wp_reset_postdata(). Экранируй данные при выводе и не делай тяжёлые запросы без необходимости.</p><h3>Практика</h3><p>Выведи три последние записи через WP_Query. Покажи заголовок, дату и ссылку на запись. Проверь, что основной Loop страницы после дополнительного запроса работает корректно.</p>",
         "quiz": [
           [
-            "Что нужно вызвать после своего цикла WP_Query?",
-            "wp_reset_postdata()."
+            "Зачем нужен wp_reset_postdata()?",
+            "Чтобы восстановить глобальные данные после отдельного WP_Query."
+          ],
+          [
+            "Что делает the_post() в Loop?",
+            "Настраивает глобальный контекст текущей записи для шаблонных функций."
           ]
         ],
         "task": [],
@@ -2094,32 +2133,45 @@
         "id": "365fb082-ac92-4a8b-b5c3-4b57fb326c5d",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 8,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Меню",
-        "body": "<p>Меню редактирует клиент в админке, а ты только регистрируешь места под них в теме.</p><p class=\"fname\">functions.php</p><pre><code>add_action(&#x27;after_setup_theme&#x27;, function () {\n    register_nav_menus([\n        &#x27;header&#x27; =&gt; &#x27;Меню в шапке&#x27;,\n        &#x27;footer&#x27; =&gt; &#x27;Меню в подвале&#x27;,\n    ]);\n});</code></pre><p class=\"fname\">header.php</p><pre><code>&lt;?php wp_nav_menu([\n    &#x27;theme_location&#x27; =&gt; &#x27;header&#x27;,\n    &#x27;container&#x27;      =&gt; &#x27;nav&#x27;,\n    &#x27;container_class&#x27;=&gt; &#x27;nav&#x27;,\n    &#x27;menu_class&#x27;     =&gt; &#x27;nav__list&#x27;,\n    &#x27;fallback_cb&#x27;    =&gt; false, // если меню не создано, ничего не выводить\n]); ?&gt;</code></pre><p>Дальше в админке: <b>Внешний вид → Меню</b>, создай меню, добавь пункты и внизу отметь область «Меню в шапке». У пунктов меню WordPress сам ставит классы, например <i>current-menu-item</i> для активной страницы: стилизуй его в CSS.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Регистрируешь области меню и выводишь навигацию средствами WordPress.</p><h3>Регистрация</h3><pre><code>add_action('after_setup_theme', function () {\\n  register_nav_menus(array(\\n    'primary' =&gt; 'Главное меню',\\n    'footer' =&gt; 'Меню в подвале'\\n  ));\\n});</code></pre><p>Для вывода используй wp_nav_menu() с нужной theme_location. Не хардкодь ссылки, если ими должен управлять клиент через админку.</p><h3>Практика</h3><p>Зарегистрируй главное меню и меню подвала. Создай пункты в админке, выведи их в header.php и footer.php. Проверь мобильную навигацию.</p>",
+        "quiz": [
+          [
+            "Как зарегистрировать область меню?",
+            "Через register_nav_menus() на хуке after_setup_theme."
+          ],
+          [
+            "Как вывести меню по зарегистрированной области?",
+            "Через wp_nav_menu() с theme_location."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "e8b84e51-b9af-47e5-a880-87675d925145",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 9,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Свои типы записей и таксономии",
-        "body": "<p>Услуги, портфолио, отзывы, команда не должны быть обычными страницами. Под них создаются <b>свои типы записей</b> (CPT): у клиента в админке появляется отдельный пункт меню, и всё аккуратно разложено.</p><p class=\"fname\">functions.php</p><pre><code>add_action(&#x27;init&#x27;, function () {\n    register_post_type(&#x27;service&#x27;, [\n        &#x27;labels&#x27; =&gt; [\n            &#x27;name&#x27;          =&gt; &#x27;Услуги&#x27;,\n            &#x27;singular_name&#x27; =&gt; &#x27;Услуга&#x27;,\n            &#x27;add_new_item&#x27;  =&gt; &#x27;Добавить услугу&#x27;,\n        ],\n        &#x27;public&#x27;       =&gt; true,\n        &#x27;has_archive&#x27;  =&gt; true,              // страница /services/\n        &#x27;rewrite&#x27;      =&gt; [&#x27;slug&#x27; =&gt; &#x27;services&#x27;],\n        &#x27;menu_icon&#x27;    =&gt; &#x27;dashicons-hammer&#x27;,\n        &#x27;supports&#x27;     =&gt; [&#x27;title&#x27;, &#x27;editor&#x27;, &#x27;thumbnail&#x27;, &#x27;excerpt&#x27;],\n        &#x27;show_in_rest&#x27; =&gt; true,\n    ]);\n\n    register_taxonomy(&#x27;service_cat&#x27;, &#x27;service&#x27;, [\n        &#x27;labels&#x27;       =&gt; [&#x27;name&#x27; =&gt; &#x27;Категории услуг&#x27;, &#x27;singular_name&#x27; =&gt; &#x27;Категория&#x27;],\n        &#x27;hierarchical&#x27; =&gt; true,\n        &#x27;rewrite&#x27;      =&gt; [&#x27;slug&#x27; =&gt; &#x27;service-cat&#x27;],\n        &#x27;show_in_rest&#x27; =&gt; true,\n    ]);\n});</code></pre><p><span class=\"hl\">Важно:</span> после добавления типа записей зайди в <b>Настройки → Постоянные ссылки</b> и просто нажми «Сохранить». Иначе страницы услуг будут отдавать 404.</p><p>Шаблоны для них: <b>archive-service.php</b> (список услуг) и <b>single-service.php</b> (страница услуги).</p>",
+        "body": "<h3>Результат урока</h3><p>Моделируешь повторяющийся контент так, чтобы клиент мог управлять им из админки.</p><h3>Когда нужен Custom Post Type</h3><p>Если на сайте есть повторяющиеся сущности с одинаковой структурой — услуги, проекты, сотрудники, объекты — их удобно хранить отдельным типом записей. Таксономии группируют записи по категориям или меткам.</p><h3>Что продумать</h3><ul><li>Название и назначение типа записей.</li><li>Какие поля нужны каждой записи.</li><li>Нужны ли архив и отдельная страница.</li><li>Какие таксономии помогут фильтровать контент.</li><li>Нужен ли REST API и публичная видимость.</li></ul><p>Регистрируй типы записей в коде темы или отдельном функциональном плагине, учитывая, должен ли контент сохраниться при смене темы.</p><h3>Практика</h3><p>Создай тип записей «Услуги» и таксономию «Категории услуг». Добавь три услуги и выведи их в архиве.</p>",
         "quiz": [
           [
-            "Что сделать, если после регистрации CPT страницы отдают 404?",
-            "Зайти в Настройки → Постоянные ссылки и нажать «Сохранить»."
+            "Когда нужен Custom Post Type?",
+            "Когда есть отдельная сущность с повторяющейся структурой, например услуги или проекты."
+          ],
+          [
+            "Зачем таксономия?",
+            "Чтобы группировать и классифицировать записи."
           ]
         ],
         "task": [],
@@ -2127,7 +2179,7 @@
         "id": "9d705d6e-fbc5-404c-bbcf-1b4b625c9be5",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 10,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -2177,15 +2229,15 @@
       {
         "kind": "lesson",
         "title": "ACF и SCF: поля для клиента",
-        "body": "<p>Клиент должен менять тексты, цены и картинки сам, не трогая код. Для этого есть плагины полей: <b>Advanced Custom Fields</b> или бесплатный <b>Secure Custom Fields</b> от WordPress.org. Функции у них одинаковые.</p><p><span class=\"hl\">Разница:</span> в бесплатном ACF нет repeater, flexible content и страницы опций, а в SCF они есть. Для учёбы ставь SCF: <b>Плагины → Добавить новый</b>, в поиске «Secure Custom Fields».</p><p><b>Как создать поля</b></p><ol><li>В меню появится пункт «SCF» (или «ACF») → <b>Группы полей → Добавить</b>.</li><li>Назови группу, например «Главная: первый экран».</li><li>Добавь поля: <i>hero_title</i> (текст), <i>hero_text</i> (область текста), <i>hero_image</i> (изображение, формат возврата «Массив»).</li><li>Внизу в «Условиях отображения» выбери: Тип страницы → равно → Главная страница.</li><li>Сохрани и открой главную в админке: поля появились под редактором.</li></ol><p><b>Как вывести в шаблоне</b></p><p class=\"fname\">front-page.php</p><pre><code>&lt;?php\n$title = get_field(&#x27;hero_title&#x27;);\n$text  = get_field(&#x27;hero_text&#x27;);\n$img   = get_field(&#x27;hero_image&#x27;); // массив\n?&gt;\n&lt;section class=&quot;hero&quot;&gt;\n  &lt;?php if ($title) : ?&gt;\n    &lt;h1&gt;&lt;?php echo esc_html($title); ?&gt;&lt;/h1&gt;\n  &lt;?php endif; ?&gt;\n\n  &lt;?php if ($text) : ?&gt;\n    &lt;p&gt;&lt;?php echo nl2br(esc_html($text)); ?&gt;&lt;/p&gt;\n  &lt;?php endif; ?&gt;\n\n  &lt;?php if ($img) : ?&gt;\n    &lt;img src=&quot;&lt;?php echo esc_url($img[&#x27;sizes&#x27;][&#x27;large&#x27;]); ?&gt;&quot;\n         alt=&quot;&lt;?php echo esc_attr($img[&#x27;alt&#x27;]); ?&gt;&quot; loading=&quot;lazy&quot;&gt;\n  &lt;?php endif; ?&gt;\n&lt;/section&gt;</code></pre><p>Всегда проверяй, что поле не пустое, и экранируй вывод: <b>esc_html</b> для текста, <b>esc_url</b> для ссылок, <b>esc_attr</b> для атрибутов. Подробнее в уроке про безопасность.</p><p>Совет: включи в группе полей сохранение в <b>JSON</b> (папка acf-json в теме). Тогда поля хранятся вместе с темой в Git, и при переносе на хостинг их не придётся создавать заново.</p>",
+        "body": "<h3>Результат урока</h3><p>Создаёшь структурированные поля, чтобы клиент редактировал данные, а не HTML-код.</p><h3>Принцип</h3><p>Поле хранит конкретное значение: подзаголовок, цену, изображение, телефон или ссылку. Группа полей задаёт понятную форму редактирования для определённого типа контента.</p><h3>Проектирование полей</h3><ol><li>Определи, какие данные меняются регулярно.</li><li>Выбери тип поля под данные: текст, число, изображение, ссылка, true/false.</li><li>Задай понятные подписи и инструкции.</li><li>Укажи, где группа должна отображаться.</li><li>Проверь обязательность и значения по умолчанию.</li></ol><p>ACF и SCF имеют различия в версиях и возможностях. Сверяйся с документацией установленного плагина и не предполагай, что все функции доступны одинаково.</p><h3>Практика</h3><p>Создай группу полей для услуги: краткое описание, цена «от», длительность и изображение. Заполни три записи и выведи значения в шаблоне с безопасным экранированием.</p>",
         "quiz": [
           [
-            "Чем бесплатный ACF отличается от SCF?",
-            "В бесплатном ACF нет repeater, flexible content и страницы опций, в SCF они есть."
+            "Зачем использовать поля вместо редактирования HTML клиентом?",
+            "Чтобы дать структурированный интерфейс и снизить риск сломать разметку."
           ],
           [
-            "Какую функцию использовать для вывода текста из поля?",
-            "esc_html() поверх get_field()."
+            "Одинаковы ли функции всех версий ACF и SCF?",
+            "Нет, нужно сверяться с документацией установленной версии и лицензии."
           ]
         ],
         "task": [],
@@ -2193,35 +2245,53 @@
         "id": "1dd6dd0f-45c6-42cd-a973-626fdf3bda42",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 12,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Repeater и страница опций",
-        "body": "<p><b>Repeater: повторяющиеся блоки</b></p><p>Преимущества, этапы работ, тарифы — всё, что повторяется, делается через repeater. Создай поле <i>steps</i> типа «Повторитель» с подполями <i>title</i> и <i>text</i>.</p><pre><code>&lt;?php if (have_rows(&#x27;steps&#x27;)) : ?&gt;\n  &lt;ol class=&quot;steps&quot;&gt;\n    &lt;?php while (have_rows(&#x27;steps&#x27;)) : the_row(); ?&gt;\n      &lt;li&gt;\n        &lt;h3&gt;&lt;?php echo esc_html(get_sub_field(&#x27;title&#x27;)); ?&gt;&lt;/h3&gt;\n        &lt;p&gt;&lt;?php echo esc_html(get_sub_field(&#x27;text&#x27;)); ?&gt;&lt;/p&gt;\n      &lt;/li&gt;\n    &lt;?php endwhile; ?&gt;\n  &lt;/ol&gt;\n&lt;?php endif; ?&gt;</code></pre><p><b>Страница опций: общие данные сайта</b></p><p>Телефон, адрес, соцсети, логотип нужны на всех страницах. Их кладут не в каждую страницу, а на одну страницу настроек:</p><p class=\"fname\">functions.php</p><pre><code>add_action(&#x27;init&#x27;, function () {\n    if (function_exists(&#x27;acf_add_options_page&#x27;)) {\n        acf_add_options_page([\n            &#x27;page_title&#x27; =&gt; &#x27;Настройки сайта&#x27;,\n            &#x27;menu_slug&#x27;  =&gt; &#x27;site-settings&#x27;,\n            &#x27;icon_url&#x27;   =&gt; &#x27;dashicons-admin-generic&#x27;,\n        ]);\n    }\n});</code></pre><p>Создай группу полей <i>phone</i>, <i>address</i>, <i>telegram</i> с условием «Страница опций → равно → Настройки сайта». Выводятся они с вторым параметром <b>option</b>:</p><p class=\"fname\">header.php</p><pre><code>&lt;?php $phone = get_field(&#x27;phone&#x27;, &#x27;option&#x27;); ?&gt;\n&lt;?php if ($phone) : ?&gt;\n  &lt;a href=&quot;tel:&lt;?php echo esc_attr(preg_replace(&#x27;/[^0-9+]/&#x27;, &#x27;&#x27;, $phone)); ?&gt;&quot;&gt;\n    &lt;?php echo esc_html($phone); ?&gt;\n  &lt;/a&gt;\n&lt;?php endif; ?&gt;</code></pre>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Организуешь повторяющиеся элементы и общие настройки сайта, если установленный плагин и лицензия поддерживают эти функции.</p><h3>Repeater</h3><p>Подходит для списка однотипных данных: этапы работы, преимущества, FAQ или логотипы. Каждая строка содержит одинаковый набор полей. Не создавай десятки отдельных полей, если данные имеют повторяющуюся структуру.</p><h3>Страница опций</h3><p>Подходит для общих данных сайта: телефон, адрес, ссылки на соцсети, график работы. Не храни там данные, которые логичнее относятся к конкретной записи.</p><h3>Практика</h3><p>Сделай список из четырёх этапов работы через повторяющееся поле и общие настройки контактов. Выведи их в шаблоне и проверь, что пустые значения не ломают верстку.</p>",
+        "quiz": [
+          [
+            "Для каких данных подходит Repeater?",
+            "Для повторяющихся элементов одинаковой структуры, например этапов или FAQ."
+          ],
+          [
+            "Что логично хранить в общих настройках сайта?",
+            "Общие контакты, адрес и ссылки, используемые на нескольких страницах."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "cd505adf-1eeb-4e24-a47a-e1c1a29895b3",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 13,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Flexible content: конструктор без конструктора",
-        "body": "<p>Это то, за что клиенты любят сайты на ACF: страница собирается из твоих блоков в любом порядке, прямо в админке. Выглядит как конструктор, но код твой и быстрый.</p><p><b>Настройка поля</b></p><ol><li>Создай поле <i>blocks</i> типа «Гибкое содержимое».</li><li>Добавь макеты: <i>hero</i>, <i>features</i>, <i>gallery</i>, <i>cta</i>, у каждого свои подполя.</li><li>Условие: Шаблон страницы → равно → Конструктор.</li></ol><p><b>Шаблон страницы</b></p><p class=\"fname\">template-builder.php</p><pre><code>&lt;?php\n/* Template Name: Конструктор */\nget_header();\n\nif (have_rows(&#x27;blocks&#x27;)) :\n    while (have_rows(&#x27;blocks&#x27;)) : the_row();\n        $layout = get_row_layout(); // hero, features, gallery...\n        get_template_part(&#x27;template-parts/blocks/&#x27; . $layout);\n    endwhile;\nendif;\n\nget_footer();</code></pre><p><b>Файл блока</b></p><p class=\"fname\">template-parts/blocks/cta.php</p><pre><code>&lt;?php // template-parts/blocks/cta.php\n$title = get_sub_field(&#x27;title&#x27;);\n$btn   = get_sub_field(&#x27;button&#x27;); // поле «Ссылка», массив url/title/target\n?&gt;\n&lt;section class=&quot;cta&quot;&gt;\n  &lt;h2&gt;&lt;?php echo esc_html($title); ?&gt;&lt;/h2&gt;\n  &lt;?php if ($btn) : ?&gt;\n    &lt;a class=&quot;btn&quot; href=&quot;&lt;?php echo esc_url($btn[&#x27;url&#x27;]); ?&gt;&quot;\n       target=&quot;&lt;?php echo esc_attr($btn[&#x27;target&#x27;] ?: &#x27;_self&#x27;); ?&gt;&quot;&gt;\n      &lt;?php echo esc_html($btn[&#x27;title&#x27;]); ?&gt;\n    &lt;/a&gt;\n  &lt;?php endif; ?&gt;\n&lt;/section&gt;</code></pre><p>Каждый макет — отдельный файл в <b>template-parts/blocks</b> с тем же именем, что и макет. Добавил новый блок — создал новый файл.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Понимаешь, как дать клиенту управляемую сборку страницы из заранее подготовленных секций.</p><h3>Как устроен подход</h3><p>Создаётся набор допустимых блоков: обложка, текст+изображение, преимущества, кейсы, FAQ, форма. Для каждого блока есть собственные поля и шаблон вывода. Клиент выбирает порядок и заполняет данные, но не может случайно разрушить дизайн-систему.</p><h3>Границы</h3><p>Не превращай конструктор в бесконечный набор вариантов. Каждый тип секции должен иметь понятное назначение, обязательные поля и адаптивный шаблон. Возможность Flexible Content зависит от используемого плагина и лицензии.</p><h3>Практика</h3><p>Создай три типа секций: обложка, преимущества и FAQ. Собери из них страницу, измени порядок и проверь, что каждый вариант корректно отображается на мобильном.</p>",
+        "quiz": [
+          [
+            "В чём идея Flexible Content?",
+            "Клиент собирает страницу из заранее разработанных секций с определёнными полями."
+          ],
+          [
+            "Почему не стоит создавать слишком много типов секций?",
+            "Это усложняет интерфейс, поддержку и проверку адаптива."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "7cb40e53-8edd-4087-a627-2b8d375b2a46",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 14,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -2267,28 +2337,46 @@
       {
         "kind": "lesson",
         "title": "Натяжка вёрстки на WordPress",
-        "body": "<p>Самый частый заказ: «есть вёрстка, натяните на WordPress». Порядок работы:</p><ol><li><b>Разбери вёрстку.</b> Найди повторяющиеся части: шапка, подвал, карточки, блоки.</li><li><b>Ассеты.</b> CSS, JS, шрифты и картинки оформления положи в assets и подключи через wp_enqueue.</li><li><b>Разрежь HTML.</b> Шапка до &lt;main&gt; идёт в header.php, подвал в footer.php, середина в front-page.php или шаблон страницы.</li><li><b>Пути.</b> Все src=\"img/...\" замени на <i>get_template_directory_uri()</i> . \"/assets/img/...\". Картинки, которые меняет клиент, через поля ACF.</li><li><b>Тексты в поля.</b> Каждый заголовок, текст, кнопку, цену — в поле ACF. Повторяющееся — в repeater.</li><li><b>Общие данные</b> (телефон, соцсети) — на страницу опций.</li><li><b>Меню</b> — через wp_nav_menu.</li><li><b>Формы</b> — через свой обработчик (следующий урок).</li><li><b>Проверка.</b> Сайт должен выглядеть один в один как вёрстка, а клиент — менять все тексты без тебя.</li></ol><p><b>Как поменять путь картинки оформления</b></p><pre><code>&lt;!-- было --&gt;\n&lt;img src=&quot;img/logo.svg&quot; alt=&quot;Логотип&quot;&gt;\n\n&lt;!-- стало --&gt;\n&lt;img src=&quot;&lt;?php echo esc_url(get_template_directory_uri() . &#x27;/assets/img/logo.svg&#x27;); ?&gt;&quot; alt=&quot;Логотип&quot;&gt;</code></pre><p>Хороший тон при сдаче: короткая инструкция клиенту в Google Документе, где что меняется в админке, со скриншотами.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Переносишь статическую HTML/CSS-верстку в шаблоны WordPress, сохраняя дизайн и управляемость контента.</p><h3>Порядок переноса</h3><ol><li>Раздели макет на общие части и шаблоны страниц.</li><li>Вынеси шапку и подвал в header.php и footer.php.</li><li>Подключи стили и скрипты через enqueue.</li><li>Заменяй статические тексты на динамические функции WordPress.</li><li>Повторяющиеся карточки выводи из записей или полей.</li><li>Проверь ссылки, изображения, меню и формы.</li></ol><h3>Не ломай исходную структуру</h3><p>Сохраняй семантические теги и классы, не дублируй ID, не вставляй один и тот же HTML вручную в разные шаблоны. Проверяй адаптив после каждого крупного этапа.</p><h3>Практика</h3><p>Перенеси статический лендинг услуг в тему: шапка и подвал общие, услуги выводятся из записей, контакты редактируются из админки.</p>",
+        "quiz": [
+          [
+            "Что стоит вынести в header.php и footer.php?",
+            "Повторяющиеся общие части сайта."
+          ],
+          [
+            "Как подключать CSS и JS при переносе?",
+            "Через enqueue API WordPress."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "627deb97-02e4-463d-80cc-85eb26b29567",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 16,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Формы без плагинов: заявка на почту и в Telegram",
-        "body": "<p>Форма отправляется на стандартный обработчик WordPress <b>admin-post.php</b>, а ты ловишь её хуком. Обязательно с проверкой nonce, иначе форму заспамят.</p><p class=\"fname\">template-parts/form.php</p><pre><code>&lt;form class=&quot;form&quot; method=&quot;post&quot; action=&quot;&lt;?php echo esc_url(admin_url(&#x27;admin-post.php&#x27;)); ?&gt;&quot;&gt;\n  &lt;input type=&quot;hidden&quot; name=&quot;action&quot; value=&quot;wt_lead&quot;&gt;\n  &lt;?php wp_nonce_field(&#x27;wt_lead&#x27;, &#x27;wt_nonce&#x27;); ?&gt;\n  &lt;input type=&quot;text&quot;  name=&quot;name&quot;  placeholder=&quot;Имя&quot; required&gt;\n  &lt;input type=&quot;tel&quot;   name=&quot;phone&quot; placeholder=&quot;Телефон&quot; required&gt;\n  &lt;input type=&quot;text&quot;  name=&quot;website&quot; class=&quot;hp&quot; tabindex=&quot;-1&quot; autocomplete=&quot;off&quot;&gt;&lt;!-- ловушка для ботов --&gt;\n  &lt;button type=&quot;submit&quot;&gt;Отправить&lt;/button&gt;\n&lt;/form&gt;</code></pre><p class=\"fname\">functions.php</p><pre><code>add_action(&#x27;admin_post_nopriv_wt_lead&#x27;, &#x27;wt_handle_lead&#x27;);\nadd_action(&#x27;admin_post_wt_lead&#x27;, &#x27;wt_handle_lead&#x27;);\n\nfunction wt_handle_lead() {\n    if (!isset($_POST[&#x27;wt_nonce&#x27;]) || !wp_verify_nonce($_POST[&#x27;wt_nonce&#x27;], &#x27;wt_lead&#x27;)) {\n        wp_die(&#x27;Ошибка проверки формы&#x27;);\n    }\n    if (!empty($_POST[&#x27;website&#x27;])) { // бот заполнил скрытое поле\n        wp_safe_redirect(home_url(&#x27;/&#x27;)); exit;\n    }\n\n    $name  = sanitize_text_field(wp_unslash($_POST[&#x27;name&#x27;] ?? &#x27;&#x27;));\n    $phone = sanitize_text_field(wp_unslash($_POST[&#x27;phone&#x27;] ?? &#x27;&#x27;));\n    $text  = &quot;Новая заявка с сайта\\nИмя: {$name}\\nТелефон: {$phone}&quot;;\n\n    // На почту\n    wp_mail(get_option(&#x27;admin_email&#x27;), &#x27;Заявка с сайта&#x27;, $text);\n\n    // В Telegram (токен и chat_id храни в wp-config.php, не в теме)\n    if (defined(&#x27;WT_TG_TOKEN&#x27;) &amp;&amp; defined(&#x27;WT_TG_CHAT&#x27;)) {\n        wp_remote_post(&#x27;https://api.telegram.org/bot&#x27; . WT_TG_TOKEN . &#x27;/sendMessage&#x27;, [\n            &#x27;body&#x27;    =&gt; [&#x27;chat_id&#x27; =&gt; WT_TG_CHAT, &#x27;text&#x27; =&gt; $text],\n            &#x27;timeout&#x27; =&gt; 10,\n        ]);\n    }\n\n    wp_safe_redirect(add_query_arg(&#x27;sent&#x27;, &#x27;1&#x27;, wp_get_referer() ?: home_url(&#x27;/&#x27;)));\n    exit;\n}</code></pre><p class=\"fname\">wp-config.php (над строкой «That&#x27;s all, stop editing!»)</p><pre><code>define(&#x27;WT_TG_TOKEN&#x27;, &#x27;токен_от_BotFather&#x27;);\ndefine(&#x27;WT_TG_CHAT&#x27;,  &#x27;твой_chat_id&#x27;);</code></pre><p>Скрой поле-ловушку в CSS: <i>.hp{position:absolute;left:-9999px}</i>. После отправки на странице будет <b>?sent=1</b>: по нему покажи «Спасибо, мы перезвоним».</p><p><span class=\"hl\">Почта с локального сайта</span> обычно не уходит, это нормально. На хостинге для надёжной доставки ставят SMTP-плагин.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Понимаешь безопасную архитектуру обработки формы в WordPress и не раскрываешь секреты на клиентской стороне.</p><h3>Серверная обработка</h3><p>Форма отправляет данные на серверный обработчик. На сервере нужно проверить nonce, очистить и валидировать поля, проверить обязательные значения, ограничить злоупотребления и только затем отправить уведомление.</p><h3>Безопасность</h3><ul><li>Токен Telegram хранится только на сервере, никогда не в JavaScript или HTML.</li><li>Проверяй nonce и права доступа, где это применимо.</li><li>Санитизируй входящие данные и экранируй при выводе.</li><li>Добавь защиту от спама и ограничение частоты запросов.</li><li>Не отправляй в Telegram лишние персональные данные.</li><li>Показывай пользователю нейтральное сообщение об успехе или ошибке.</li></ul><h3>Практика</h3><p>На локальном сайте сделай тестовую форму и серверный обработчик. Используй тестовый канал и временные секреты в конфигурации сервера. Проверь валидные и невалидные данные, а затем удали тестовые токены.</p>",
+        "quiz": [
+          [
+            "Где хранить Telegram bot token?",
+            "Только на сервере, не в HTML и не в публичном JavaScript."
+          ],
+          [
+            "Что нужно сделать с входящими данными формы?",
+            "Проверить nonce, валидировать, санитизировать и экранировать при выводе."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "479fcb5d-bcd0-4d7c-9ddd-13170f75dc6d",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 17,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -2334,11 +2422,15 @@
       {
         "kind": "lesson",
         "title": "Хуки: actions и filters",
-        "body": "<p>Хуки — это способ вклиниться в работу WordPress, не трогая его код. Есть два вида:</p><ul><li><b>Action (действие)</b> — «в этот момент сделай что-то»: подключить скрипт, отправить письмо, зарегистрировать тип записей.</li><li><b>Filter (фильтр)</b> — «вот значение, поменяй и верни»: длина анонса, текст кнопки, заголовок.</li></ul><p class=\"fname\">functions.php</p><pre><code>// action: убрать лишнее из &lt;head&gt;\nadd_action(&#x27;init&#x27;, function () {\n    remove_action(&#x27;wp_head&#x27;, &#x27;print_emoji_detection_script&#x27;, 7);\n    remove_action(&#x27;wp_print_styles&#x27;, &#x27;print_emoji_styles&#x27;);\n    remove_action(&#x27;wp_head&#x27;, &#x27;wp_generator&#x27;); // версия WP в коде\n});\n\n// filter: длина анонса 20 слов вместо 55\nadd_filter(&#x27;excerpt_length&#x27;, fn() =&gt; 20);\n\n// filter: убрать [...] в конце анонса\nadd_filter(&#x27;excerpt_more&#x27;, fn() =&gt; &#x27;…&#x27;);\n\n// pre_get_posts: 12 услуг на странице архива\nadd_action(&#x27;pre_get_posts&#x27;, function ($q) {\n    if (!is_admin() &amp;&amp; $q-&gt;is_main_query() &amp;&amp; $q-&gt;is_post_type_archive(&#x27;service&#x27;)) {\n        $q-&gt;set(&#x27;posts_per_page&#x27;, 12);\n    }\n});</code></pre><p>Когда разбираешься в чужом сайте, ищи по проекту <b>add_action</b> и <b>add_filter</b>: так понятно, что и где меняет логику.</p>",
+        "body": "<h3>Результат урока</h3><p>Используешь систему хуков WordPress для расширения поведения без изменения ядра.</p><h3>Action</h3><p>Action запускает функцию в определённой точке выполнения. Например, add_action('wp_enqueue_scripts', ...) подключает ресурсы на фронтенде.</p><h3>Filter</h3><p>Filter передаёт значение в функцию, позволяет изменить его и обязательно вернуть результат. Например, фильтр может изменить текст или атрибут до вывода.</p><pre><code>add_filter('the_title', function ($title) {\\n  return $title;\\n});</code></pre><p>Не путай add_action и add_filter. Не изменяй ядро и чужие плагины напрямую — используй хуки или собственный плагин/тему.</p><h3>Практика</h3><p>Добавь action для подключения стилей и filter, который меняет заголовок только в заранее определённом условии. Проверь, что функция возвращает значение и не влияет на другие страницы.</p>",
         "quiz": [
           [
             "Чем action отличается от filter?",
-            "Action просто выполняет действие в нужный момент, filter получает значение, меняет его и обязательно возвращает."
+            "Action запускает действие; filter получает значение, изменяет его и возвращает."
+          ],
+          [
+            "Можно ли менять ядро WordPress ради своей функции?",
+            "Нет, используй хуки, тему или собственный плагин."
           ]
         ],
         "task": [],
@@ -2346,49 +2438,76 @@
         "id": "359842a9-94a8-4f3a-9948-c6c6cf12c7a3",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 19,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Безопасность",
-        "body": "<p><b>Экранируй всё, что выводишь</b></p><ul><li><b>esc_html()</b> — обычный текст.</li><li><b>esc_attr()</b> — значение внутри атрибута (alt, value, class).</li><li><b>esc_url()</b> — ссылки и src.</li><li><b>wp_kses_post()</b> — текст, где можно оставить безопасный HTML (например, поле WYSIWYG).</li></ul><p><b>Чисти всё, что принимаешь</b></p><p><b>sanitize_text_field()</b>, <b>sanitize_email()</b>, <b>absint()</b> для чисел. Данные из $_POST сначала через <b>wp_unslash()</b>.</p><p><b>Проверяй, что запрос настоящий</b></p><p><b>Nonce</b> (wp_nonce_field + wp_verify_nonce) в каждой форме, а для действий админа ещё и <b>current_user_can()</b>.</p><p><b>Гигиена сайта</b></p><ul><li>Обновляй ядро, темы и плагины.</li><li><span class=\"hl\">Никогда не ставь «nulled» (взломанные) темы и плагины</span>: в них почти всегда вирусы.</li><li>Сложный пароль админа и логин не «admin».</li><li>Удаляй неиспользуемые плагины и темы.</li><li>Бэкап перед любым обновлением.</li></ul>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Знаешь базовые меры защиты WordPress-проекта и не создаёшь опасные обработчики.</p><h3>Базовый минимум</h3><ul><li>Обновляй ядро, темы и плагины после проверки совместимости.</li><li>Используй уникальные пароли и минимально необходимые роли.</li><li>Включай HTTPS.</li><li>Делай резервные копии файлов и базы и проверяй восстановление.</li><li>Удаляй неиспользуемые темы и плагины.</li><li>Проверяй входные данные, права, nonce и экранирование.</li><li>Не храни секреты в публичном репозитории.</li></ul><h3>Резервные копии</h3><p>Бэкап считается рабочим не тогда, когда файл создан, а когда ты проверил возможность восстановления на тестовой среде. Перед обновлением или переносом сделай свежую копию.</p><h3>Практика</h3><p>Составь чек-лист безопасности для учебного WordPress-сайта: роли, обновления, HTTPS, бэкап, секреты и обработка форм. Проверь каждый пункт.</p>",
+        "quiz": [
+          [
+            "Когда бэкап можно считать проверенным?",
+            "Когда восстановление успешно проверено на тестовой среде."
+          ],
+          [
+            "Что означает принцип минимальных прав?",
+            "Каждый пользователь и сервис получает только необходимые разрешения."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "59853b16-4cba-4d31-8542-0973358e7224",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 20,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Скорость сайта",
-        "body": "<p>Сайты на своей теме быстрые сами по себе. Но проверять всё равно надо: открой <b>pagespeed.web.dev</b> и вставь адрес сайта.</p><p><b>Что даёт больше всего</b></p><ul><li><b>Картинки.</b> Загружай в WebP, правильного размера, а не 4000px для превью. Выводи через размеры WordPress (the_post_thumbnail('medium')) или $img['sizes']['large'].</li><li><b>Шрифты.</b> 1–2 начертания, лучше локально в теме с font-display: swap.</li><li><b>Скрипты.</b> Подключай с strategy defer, только там, где нужны. Не тащи jQuery и слайдер на 200 КБ ради одной карусели.</li><li><b>Лишнее из head:</b> emoji, генератор, ненужные стили блоков, если не используешь редактор Гутенберг на фронте.</li><li><b>Кэш.</b> На хостинге включи кэширование страниц (часто есть в панели хостинга или через плагин кэша).</li><li><b>Плагины.</b> Каждый плагин — это код. Меньше плагинов — быстрее сайт.</li></ul><p class=\"fname\">functions.php</p><pre><code>// не грузить стили блоков Гутенберга, если сайт на своих шаблонах\nadd_action(&#x27;wp_enqueue_scripts&#x27;, function () {\n    wp_dequeue_style(&#x27;wp-block-library&#x27;);\n    wp_dequeue_style(&#x27;wp-block-library-theme&#x27;);\n    wp_dequeue_style(&#x27;global-styles&#x27;);\n}, 100);</code></pre><p>Делай скриншот PageSpeed «до» и «после»: это отличный кейс для портфолио и аргумент для клиента.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Находишь главные причины медленной загрузки и исправляешь их по измерениям.</p><h3>Сначала измерь</h3><p>Проверь страницу в Lighthouse или PageSpeed Insights и зафиксируй исходные показатели. Смотри не только на общий балл, но и на конкретные проблемы: крупные изображения, блокирующие ресурсы, лишний JavaScript, нестабильная верстка и медленный ответ сервера.</p><h3>Что улучшать</h3><ul><li>Оптимизировать изображения и отдавать подходящие размеры.</li><li>Убрать ненужные плагины и скрипты.</li><li>Подключать ресурсы только там, где они нужны.</li><li>Использовать кэширование и сжатие на сервере.</li><li>Сократить тяжёлые шрифты и сторонние виджеты.</li><li>Проверить хостинг и базу данных.</li></ul><p>Не обещай конкретный балл или мгновенную загрузку без измерений на реальном окружении.</p><h3>Практика</h3><p>Измерь учебный сайт до оптимизации, исправь три наиболее значимые проблемы и повтори тест на той же странице и устройстве.</p>",
+        "quiz": [
+          [
+            "Почему сначала нужно измерить скорость?",
+            "Чтобы найти реальные узкие места и сравнить результат после изменений."
+          ],
+          [
+            "Что обычно стоит проверить в первую очередь?",
+            "Изображения, лишние скрипты/плагины, кэширование и время ответа сервера."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "d7953a71-0736-41ab-a55f-b2655ec72dc3",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 21,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Перенос сайта на хостинг",
-        "body": "<p>Перенос нужен постоянно: с LocalWP на хостинг, с хостинга на хостинг, со старого домена на новый.</p><p><b>Ручной перенос</b></p><ol><li><b>Файлы.</b> Заархивируй папку сайта (или хотя бы wp-content) и загрузи на хостинг через файловый менеджер панели или FTP.</li><li><b>База.</b> В LocalWP: вкладка Database → Open Adminer → Экспорт. На хостинге создай новую базу и импортируй файл через phpMyAdmin.</li><li><b>wp-config.php.</b> Пропиши имя базы, пользователя, пароль и хост от хостинга.</li><li><b>Домен.</b> В базе везде записан старый адрес. Замени его на новый: через WP-CLI или плагин Better Search Replace.</li><li><b>Постоянные ссылки.</b> Зайди в Настройки → Постоянные ссылки → Сохранить.</li><li><b>Проверка.</b> Пройди по всем страницам, отправь заявку, проверь картинки.</li></ol><p class=\"fname\">WP-CLI</p><pre><code>wp search-replace &#x27;http://wt-theme.local&#x27; &#x27;https://site.ru&#x27; --skip-columns=guid</code></pre><p><span class=\"hl\">Почему не заменить адрес обычным SQL-запросом:</span> WordPress хранит часть настроек в сериализованном виде, где записана длина строки. Простая замена ломает эти данные, а WP-CLI и Better Search Replace пересчитывают длину правильно.</p><p>Альтернатива для новичка: плагин миграции (например, Duplicator или All-in-One WP Migration) упаковывает сайт в один архив. Учти, что у бесплатных версий бывают ограничения по размеру.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Понимаешь безопасный процесс переноса WordPress с локальной среды на сервер.</p><h3>До переноса</h3><ul><li>Уточни доступ к хостингу, домену и базе данных.</li><li>Проверь требования PHP и базы данных у хостинга.</li><li>Сделай резервную копию файлов и базы.</li><li>Подготовь production-конфигурацию и секреты вне репозитория.</li></ul><h3>После переноса</h3><ol><li>Импортируй базу и файлы.</li><li>Обнови адреса сайта безопасным инструментом, учитывающим сериализованные данные.</li><li>Проверь wp-config.php и права файлов.</li><li>Настрой HTTPS и постоянные ссылки.</li><li>Проверь формы, почту, изображения, меню и админку.</li><li>Удали тестовые данные и включи резервное копирование.</li></ol><p>Не заменяй адрес сайта простым поиском-заменой в дампе базы: сериализованные значения могут повредиться.</p><h3>Практика</h3><p>Составь пошаговый план переноса учебного проекта и чек-лист приёмки. Выполняй реальный перенос только на тестовом домене или с согласованием владельца.</p>",
+        "quiz": [
+          [
+            "Почему нельзя просто заменить URL в дампе базы обычным поиском-заменой?",
+            "Можно повредить сериализованные данные."
+          ],
+          [
+            "Что обязательно проверить после переноса?",
+            "HTTPS, формы, почту, изображения, меню, админку и резервные копии."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "0b15356b-298d-4cd1-9d48-f1cb7023f66f",
         "module_id": "1cc49686-74fd-46f7-b968-0e9638a59ce9",
         "pos": 22,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
