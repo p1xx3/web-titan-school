@@ -857,7 +857,7 @@ const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&
 
 /* ---------- lesson page ---------- */
 let v2tab="notes",v2edit=false;
-async async function drawProjects(v){
+async function drawProjects(v){
  v.innerHTML='<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю брифы проектов…</p></div>';
  try{
   const data=await (await fetch("projects/portfolio-briefs.json?v=1",{cache:"no-store"})).json();
@@ -866,7 +866,7 @@ async async function drawProjects(v){
   v.innerHTML='<div class="wrap" style="padding:36px 20px 60px"><div class="hi"><h2>Проекты портфолио</h2><span class="pill">3 учебных кейса</span></div><p class="lead">'+esc(data.intro)+'</p><div class="days" style="margin-top:24px">'+data.projects.map((p,i)=>'<article class="card"><div class="row"><span class="pill">'+esc(p.level)+'</span><span class="small">Кейс 0'+(i+1)+'</span></div><h3 style="font:700 clamp(25px,4vw,34px) Inter Tight;margin-top:12px">'+esc(p.name)+'</h3><p class="lead" style="margin:6px 0 14px">'+esc(p.tagline)+'</p><p>'+esc(p.goal)+'</p><details style="margin-top:18px"><summary>Открыть бриф и техническое задание</summary><div style="padding:8px 0 16px"><h4>Заказчик</h4><p>'+esc(p.client)+'</p>'+sections("Целевая аудитория",p.audience)+sections("Исходные факты",p.facts)+sections("Страницы",p.pages)+sections("Обязательные блоки",p.sections)+sections("Дизайн-направление",p.design)+sections("Функциональность",p.functions)+sections("Ограничения",p.constraints)+sections("Что сдаёшь",p.deliverables)+sections("Критерии приёмки",p.acceptance)+'</div></details></article>').join("")+'</div><div class="card" style="margin-top:24px"><h3>Стандарт оформления кейса</h3><ul style="padding-left:20px;color:#e7dcef"><li>Ссылка на опубликованный результат и, где уместно, на код.</li><li>Скриншоты desktop и mobile.</li><li>Задача, аудитория, твоя роль, стек и принятые решения.</li><li>Что проверил, какие ошибки исправил и что улучшил бы дальше.</li><li>Честно обозначь учебный проект; не придумывай клиента, отзывы и результаты.</li></ul></div></div>';
  }catch(e){console.error(e);v.innerHTML='<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить брифы</h2><p class="lead">Обнови страницу чуть позже.</p></div>'}
 }
-function drawItem(v,h){
+async function drawItem(v,h){
  await v2load();
  const id=h.slice(2),it=V2.items.find(x=>x.id===id);
  if(!it){v.innerHTML=`<div class="wrap" style="padding:36px 20px">Урок не найден. <a href="#school">На главную</a></div>`;return}
