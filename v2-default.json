@@ -1435,29 +1435,38 @@
       {
         "kind": "lesson",
         "title": "Как устроен сайт и что поставить",
-        "body": "<p>Любой сайт состоит из трёх слоёв: <b>HTML</b> — что на странице (текст, кнопки, картинки), <b>CSS</b> — как это выглядит, <b>JavaScript</b> — как это себя ведёт (меню открывается, слайдер листается). В Tilda всё это делалось за тебя, здесь пишешь сам.</p><p><b>Что поставить</b></p><ol><li><b>VS Code</b> — редактор кода.</li><li>Расширение <b>Live Server</b>: правый клик по index.html → «Open with Live Server», и страница обновляется сама при каждом сохранении.</li><li>Расширение <b>Prettier</b>: выравнивает код при сохранении.</li><li>Браузер <b>Chrome</b> с инструментами разработчика: F12 или правый клик → «Просмотреть код».</li></ol><p><b>DevTools — твой лучший друг</b></p><ul><li>Вкладка <b>Elements</b>: видно HTML и CSS любого элемента, стили можно менять прямо там и смотреть результат.</li><li>Значок телефона слева вверху: проверка адаптива под разные экраны.</li><li>Вкладка <b>Console</b>: ошибки JavaScript.</li></ul><p>Подсмотреть, как сделано на любом сайте, — нормальная практика: так учатся все.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Понимаешь, как браузер получает страницу, и готовишь локальную среду для HTML/CSS.</p><h3>Как работает сайт</h3><p>Браузер запрашивает файлы у сервера. HTML описывает структуру, CSS — внешний вид, JavaScript — поведение. Изображения, шрифты и другие ресурсы загружаются отдельно. Ошибка в пути к файлу может привести к пустому изображению или стилям.</p><h3>Инструменты</h3><ul><li>Редактор кода, например VS Code.</li><li>Современный браузер с DevTools.</li><li>Папка проекта с файлами index.html, css/style.css, js/main.js и assets/.</li><li>Локальный сервер/Live Preview для корректного просмотра проекта.</li></ul><h3>Структура проекта</h3><pre><code>project/\\n  index.html\\n  css/style.css\\n  js/main.js\\n  assets/</code></pre><h3>Практика</h3><p>Создай папку проекта, добавь HTML-файл, подключи CSS и JS отдельными файлами. Открой страницу в браузере и проверь консоль разработчика.</p>",
+        "quiz": [
+          [
+            "За что отвечает HTML, CSS и JavaScript?",
+            "HTML — структура, CSS — оформление, JavaScript — поведение."
+          ],
+          [
+            "Зачем нужен локальный сервер?",
+            "Он позволяет корректно работать с ресурсами и сценариями, которым нужен HTTP-контекст."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "ef7fa0d6-7a93-4f6c-aa90-79c8781dc06c",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 0,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "HTML: каркас и основные теги",
-        "body": "<p>Создай папку проекта и в ней файл <b>index.html</b>. В VS Code напиши <b>!</b> и нажми Tab — появится каркас:</p><p class=\"fname\">index.html</p><pre><code>&lt;!DOCTYPE html&gt;\n&lt;html lang=&quot;ru&quot;&gt;\n&lt;head&gt;\n  &lt;meta charset=&quot;UTF-8&quot;&gt;\n  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;\n  &lt;title&gt;Ремонт квартир в Красноярске&lt;/title&gt;\n  &lt;link rel=&quot;stylesheet&quot; href=&quot;css/style.css&quot;&gt;\n&lt;/head&gt;\n&lt;body&gt;\n  &lt;!-- всё, что видно на странице --&gt;\n  &lt;script src=&quot;js/main.js&quot; defer&gt;&lt;/script&gt;\n&lt;/body&gt;\n&lt;/html&gt;</code></pre><p><b>Основные теги</b></p><pre><code>&lt;h1&gt;Главный заголовок — один на страницу&lt;/h1&gt;\n&lt;h2&gt;Заголовок раздела&lt;/h2&gt;\n&lt;p&gt;Абзац текста. &lt;strong&gt;Важное&lt;/strong&gt; и &lt;em&gt;выделенное&lt;/em&gt;.&lt;/p&gt;\n&lt;a href=&quot;https://t.me/username&quot; target=&quot;_blank&quot;&gt;Ссылка&lt;/a&gt;\n&lt;img src=&quot;img/photo.webp&quot; alt=&quot;Описание картинки&quot; width=&quot;600&quot; height=&quot;400&quot;&gt;\n&lt;ul&gt;\n  &lt;li&gt;Пункт списка&lt;/li&gt;\n  &lt;li&gt;Ещё пункт&lt;/li&gt;\n&lt;/ul&gt;\n&lt;button type=&quot;button&quot;&gt;Кнопка&lt;/button&gt;</code></pre><p><b>alt</b> у картинки обязателен: его читают поисковики и незрячие люди, и он показывается, если картинка не загрузилась. <b>width</b> и <b>height</b> нужны, чтобы страница не «прыгала» при загрузке.</p>",
+        "body": "<h3>Результат урока</h3><p>Создаёшь корректный HTML-документ и используешь теги по смыслу.</p><h3>Базовый каркас</h3><pre><code>&lt;!doctype html&gt;\\n&lt;html lang=\"ru\"&gt;\\n&lt;head&gt;\\n  &lt;meta charset=\"UTF-8\"&gt;\\n  &lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"&gt;\\n  &lt;title&gt;Название страницы&lt;/title&gt;\\n  &lt;link rel=\"stylesheet\" href=\"css/style.css\"&gt;\\n&lt;/head&gt;\\n&lt;body&gt;\\n  &lt;h1&gt;Главный заголовок&lt;/h1&gt;\\n  &lt;p&gt;Текст страницы&lt;/p&gt;\\n  &lt;script src=\"js/main.js\" defer&gt;&lt;/script&gt;\\n&lt;/body&gt;\\n&lt;/html&gt;</code></pre><h3>Основные теги</h3><ul><li>Заголовки h1–h6 — иерархия разделов.</li><li>p — абзац, a — ссылка, button — действие.</li><li>ul/ol и li — списки.</li><li>img — изображение с осмысленным alt.</li><li>div и span — нейтральные контейнеры, когда нет более подходящего смыслового тега.</li></ul><p>Не выбирай тег по внешнему виду. Внешний вид задаётся CSS, а тег должен отражать роль содержимого.</p><h3>Практика</h3><p>Собери страницу кофейни с заголовком, абзацем, списком меню, изображением и ссылкой на контакты. Проверь документ в браузере.</p>",
         "quiz": [
           [
-            "Сколько h1 должно быть на странице?",
-            "Один."
+            "Для чего нужен meta viewport?",
+            "Чтобы задать корректную ширину и масштабирование страницы на мобильных устройствах."
           ],
           [
-            "Зачем у картинки атрибут alt?",
-            "Для поисковиков, незрячих пользователей и на случай, если картинка не загрузилась."
+            "Что определяет выбор HTML-тега?",
+            "Смысл и роль содержимого, а не желаемый внешний вид."
           ]
         ],
         "task": [],
@@ -1465,133 +1474,214 @@
         "id": "d31bdd37-fc62-4956-9595-2b5b2d8c86e1",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 1,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Семантика: правильная структура страницы",
-        "body": "<p>Вместо одних div используй теги, которые говорят, что это за часть страницы. Поисковики и браузеры понимают такую страницу лучше.</p><pre><code>&lt;header class=&quot;header&quot;&gt;\n  &lt;a class=&quot;logo&quot; href=&quot;/&quot;&gt;Логотип&lt;/a&gt;\n  &lt;nav class=&quot;nav&quot;&gt;\n    &lt;a href=&quot;#services&quot;&gt;Услуги&lt;/a&gt;\n    &lt;a href=&quot;#prices&quot;&gt;Цены&lt;/a&gt;\n  &lt;/nav&gt;\n&lt;/header&gt;\n\n&lt;main&gt;\n  &lt;section class=&quot;hero&quot;&gt;\n    &lt;h1&gt;Ремонт квартир под ключ&lt;/h1&gt;\n  &lt;/section&gt;\n  &lt;section class=&quot;services&quot; id=&quot;services&quot;&gt;\n    &lt;h2&gt;Услуги&lt;/h2&gt;\n    &lt;article class=&quot;card&quot;&gt;...&lt;/article&gt;\n  &lt;/section&gt;\n&lt;/main&gt;\n\n&lt;footer class=&quot;footer&quot;&gt;© 2026&lt;/footer&gt;</code></pre><ul><li><b>header</b> — шапка, <b>footer</b> — подвал, <b>nav</b> — меню.</li><li><b>main</b> — основное содержимое, один на страницу.</li><li><b>section</b> — раздел с заголовком.</li><li><b>article</b> — самостоятельный кусок: карточка, отзыв, запись.</li></ul><p>Заголовки идут по порядку: h1, потом h2, внутри h3. Не выбирай заголовок по размеру шрифта, размер задаётся в CSS.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Размечаешь страницу так, чтобы её структура была понятна браузеру, поисковым системам и вспомогательным технологиям.</p><h3>Смысловые области</h3><ul><li>header — вводная часть страницы или секции.</li><li>nav — основная навигация.</li><li>main — основное уникальное содержимое страницы.</li><li>section — тематический раздел с заголовком.</li><li>article — самостоятельный материал.</li><li>aside — дополнительное содержимое.</li><li>footer — завершающая информация.</li></ul><h3>Заголовки</h3><p>Выстраивай логическую иерархию. Не используй h2 только потому, что его размер нравится. На странице должен быть понятный главный заголовок, а разделы и подразделы должны отражать структуру материала.</p><h3>Практика</h3><p>Разметь лендинг: header с nav, main с секциями услуг и преимуществ, article для кейса и footer с контактами. Проверь дерево документа в DevTools.</p>",
+        "quiz": [
+          [
+            "Для чего нужен main?",
+            "Обозначает основное уникальное содержимое страницы."
+          ],
+          [
+            "Нужно ли использовать h2 только ради размера текста?",
+            "Нет. Заголовки задают смысловую иерархию, внешний вид задаётся CSS."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "60ace8b4-291f-4fee-a115-74f68866d886",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 2,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Формы",
-        "body": "<pre><code>&lt;form class=&quot;form&quot; action=&quot;#&quot; method=&quot;post&quot;&gt;\n  &lt;label class=&quot;form__field&quot;&gt;\n    &lt;span&gt;Имя&lt;/span&gt;\n    &lt;input type=&quot;text&quot; name=&quot;name&quot; placeholder=&quot;Иван&quot; required&gt;\n  &lt;/label&gt;\n\n  &lt;label class=&quot;form__field&quot;&gt;\n    &lt;span&gt;Телефон&lt;/span&gt;\n    &lt;input type=&quot;tel&quot; name=&quot;phone&quot; placeholder=&quot;+7 900 000-00-00&quot; required&gt;\n  &lt;/label&gt;\n\n  &lt;label class=&quot;form__field&quot;&gt;\n    &lt;span&gt;Тип ремонта&lt;/span&gt;\n    &lt;select name=&quot;type&quot;&gt;\n      &lt;option&gt;Косметический&lt;/option&gt;\n      &lt;option&gt;Капитальный&lt;/option&gt;\n    &lt;/select&gt;\n  &lt;/label&gt;\n\n  &lt;label class=&quot;form__check&quot;&gt;\n    &lt;input type=&quot;checkbox&quot; required&gt; Согласен на обработку данных\n  &lt;/label&gt;\n\n  &lt;button class=&quot;btn&quot; type=&quot;submit&quot;&gt;Рассчитать стоимость&lt;/button&gt;\n&lt;/form&gt;</code></pre><ul><li>Каждое поле внутри <b>label</b>: клик по подписи ставит курсор в поле.</li><li><b>type</b> подбирает клавиатуру на телефоне: tel — цифры, email — с @.</li><li><b>name</b> обязателен, иначе поле не отправится.</li><li><b>required</b> не даст отправить пустое поле.</li></ul><p>Куда отправлять форму, решается позже: на WordPress это делает PHP, мы это проходим в модуле WordPress.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Создаёшь доступную HTML-форму с понятными подписями и базовой браузерной валидацией.</p><h3>Основные элементы</h3><ul><li>form — контейнер формы.</li><li>label — подпись, связанная с полем через for/id.</li><li>input — короткий ввод: text, email, tel и другие типы.</li><li>textarea — многострочный текст.</li><li>select и option — выбор из списка.</li><li>button type=\"submit\" — отправка.</li></ul><h3>Пример</h3><pre><code>&lt;form&gt;\\n  &lt;label for=\"email\"&gt;Email&lt;/label&gt;\\n  &lt;input id=\"email\" name=\"email\" type=\"email\" required&gt;\\n  &lt;button type=\"submit\"&gt;Отправить&lt;/button&gt;\\n&lt;/form&gt;</code></pre><p>HTML-валидация помогает проверить формат, но не заменяет серверную проверку. Не собирай лишние данные и объясняй пользователю, зачем нужен каждый пункт.</p><h3>Практика</h3><p>Сделай форму заявки с именем, email или телефоном и комментарием. Свяжи каждое поле с label, добавь required только для необходимых полей и проверь ошибки браузера.</p>",
+        "quiz": [
+          [
+            "Заменяет ли HTML required серверную проверку?",
+            "Нет. Сервер обязан проверять полученные данные независимо от браузера."
+          ],
+          [
+            "Зачем связывать label с input?",
+            "Чтобы поле имело понятную подпись и было доступнее для пользователей."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "37593f48-4763-4f40-965d-33e7254bbae6",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 3,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "CSS: подключение, селекторы, БЭМ",
-        "body": "<p class=\"fname\">css/style.css</p><pre><code>/* по классу — основной способ */\n.card { padding: 24px; }\n\n/* вложенность: ссылки внутри меню */\n.nav a { color: #333; }\n\n/* состояние: наведение */\n.btn:hover { background: #ff5c7a; }\n\n/* несколько селекторов сразу */\nh1, h2, h3 { font-family: &#x27;Manrope&#x27;, sans-serif; }</code></pre><p><b>Каскад и специфичность</b></p><p>Если к элементу подходят несколько правил, побеждает более точное: id сильнее класса, класс сильнее тега. При равной силе побеждает то, что ниже в файле. Поэтому стилизуй <b>только классами</b>: так нет войны селекторов. <b>!important</b> — признак того, что что-то пошло не так.</p><p><b>БЭМ: как называть классы</b></p><p>Блок — независимый кусок, элемент — его часть через __, модификатор — вариант через --.</p><pre><code>&lt;article class=&quot;card card--accent&quot;&gt;\n  &lt;img class=&quot;card__img&quot; src=&quot;...&quot; alt=&quot;&quot;&gt;\n  &lt;h3 class=&quot;card__title&quot;&gt;Косметический ремонт&lt;/h3&gt;\n  &lt;p class=&quot;card__price&quot;&gt;от 4 500 ₽/м²&lt;/p&gt;\n&lt;/article&gt;</code></pre><p>По названию класса сразу понятно, где он используется и что сломается, если его поменять.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Подключаешь CSS и пишешь предсказуемые правила без хаотичных переопределений.</p><h3>Подключение</h3><pre><code>&lt;link rel=\"stylesheet\" href=\"css/style.css\"&gt;</code></pre><h3>Селекторы</h3><p>Класс — основной инструмент стилизации компонентов. Селектор по тегу подходит для базовых правил, id лучше оставлять для уникальных целей и связей, а не для массового оформления.</p><pre><code>.card { padding: 24px; }\\n.card__title { font-size: 24px; }\\n.card--featured { border: 2px solid currentColor; }</code></pre><h3>БЭМ</h3><p>Блок — самостоятельный компонент, элемент — часть блока, модификатор — вариант состояния или внешнего вида. Названия должны описывать назначение, а не положение вроде «left-text».</p><h3>Практика</h3><p>Создай компонент карточки услуги с классами блока, заголовка, описания и модификатором featured. Убедись, что стили не ломают другие карточки.</p>",
+        "quiz": [
+          [
+            "Для чего нужен модификатор в БЭМ?",
+            "Для варианта состояния или внешнего вида блока/элемента."
+          ],
+          [
+            "Что лучше использовать для повторяющихся стилей компонентов?",
+            "Классы с понятными именами."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "16be2b6d-ea9a-482e-a611-52c1c5d4e4a9",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 4,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Блочная модель и box-sizing",
-        "body": "<p>Каждый элемент — прямоугольник из четырёх слоёв: <b>content</b> (содержимое) → <b>padding</b> (внутренний отступ) → <b>border</b> (рамка) → <b>margin</b> (внешний отступ).</p><p>По умолчанию width задаёт ширину только содержимого, и padding её раздувает. Это неудобно, поэтому первой строкой любого CSS ставь:</p><p class=\"fname\">css/style.css</p><pre><code>*, *::before, *::after { box-sizing: border-box; }\nbody { margin: 0; }\nimg { max-width: 100%; display: block; }</code></pre><p><b>display</b></p><ul><li><b>block</b> — на всю ширину, с новой строки (div, p, section).</li><li><b>inline</b> — в строку, ширину и высоту не задать (span, a, strong).</li><li><b>inline-block</b> — в строку, но размеры задаются.</li><li><b>flex</b> и <b>grid</b> — раскладки, следующие уроки.</li><li><b>none</b> — скрыть.</li></ul><p>Учись смотреть блочную модель в DevTools: во вкладке Elements справа внизу нарисован прямоугольник с отступами выбранного элемента.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Умеешь рассчитывать реальные размеры элемента и управлять внутренними и внешними отступами.</p><h3>Из чего состоит элемент</h3><p>Content — содержимое; padding — внутренний отступ; border — граница; margin — внешний отступ. При стандартном content-box ширина задаёт только content, а padding и border добавляются сверху.</p><pre><code>* { box-sizing: border-box; }\\n.card { width: 100%; padding: 24px; border: 1px solid #ddd; }</code></pre><p>С border-box указанная ширина включает padding и border. Это делает расчёты проще. Margin не входит в ширину элемента.</p><h3>Практика</h3><p>Сделай карточку шириной 320 px с padding и border. Сравни поведение с content-box и border-box через DevTools. Объясни, почему карточка может выйти за контейнер.</p>",
+        "quiz": [
+          [
+            "Что входит в width при box-sizing:border-box?",
+            "Content, padding и border."
+          ],
+          [
+            "Входит ли margin в ширину элемента?",
+            "Нет."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "6aa6cca8-d728-477d-9940-fabc8c6aabaf",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 5,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Цвета, шрифты, единицы и переменные",
-        "body": "<p><b>Переменные</b></p><p>Цвета и размеры из макета записывай один раз в переменные. Поменял переменную — поменялось везде.</p><pre><code>:root {\n  --c-bg: #ffffff;\n  --c-text: #1d1d1f;\n  --c-accent: #ff5c7a;\n  --radius: 16px;\n  --container: 1200px;\n}\nbody { color: var(--c-text); background: var(--c-bg); }\n.btn { background: var(--c-accent); border-radius: var(--radius); }</code></pre><p><b>Шрифты</b></p><p>Google Fonts: выбираешь шрифт, отмечаешь нужные начертания и копируешь тег link в head. Подключай только нужные начертания, обычно 400 и 700.</p><pre><code>body { font: 400 16px/1.5 &#x27;Manrope&#x27;, system-ui, sans-serif; }\nh1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.1; }</code></pre><p><b>Единицы</b></p><ul><li><b>px</b> — точные размеры: рамки, отступы.</li><li><b>rem</b> — от размера шрифта страницы, удобно для текста.</li><li><b>%</b> — от родителя.</li><li><b>vw / vh</b> — от ширины / высоты окна.</li><li><b>clamp(мин, желаемый, макс)</b> — размер, который сам подстраивается под экран. Лучший друг адаптива.</li></ul>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Создаёшь базовую дизайн-систему в CSS и используешь подходящие единицы измерения.</p><h3>Переменные</h3><pre><code>:root {\\n  --color-text: #222;\\n  --color-accent: #b36b42;\\n  --container: 1120px;\\n  --space-md: 24px;\\n}\\nbody { color: var(--color-text); }</code></pre><h3>Единицы</h3><ul><li>px — точные значения, полезны для границ и мелких деталей.</li><li>rem — масштабируется относительно корневого размера шрифта, удобно для типографики и отступов.</li><li>% — относительные размеры контейнера.</li><li>vw/vh — размеры относительно окна, использовать осторожно.</li><li>fr — доля свободного пространства в CSS Grid.</li></ul><p>Не выбирай единицу по моде. Выбирай по смыслу и проверяй поведение на разных экранах.</p><h3>Практика</h3><p>Создай 5 CSS-переменных для цветов и отступов. Применяй их к кнопке, карточке и заголовку. Измени переменную и проверь, что дизайн обновился последовательно.</p>",
+        "quiz": [
+          [
+            "Для чего полезны CSS-переменные?",
+            "Чтобы централизованно хранить и переиспользовать значения дизайн-системы."
+          ],
+          [
+            "Что означает rem?",
+            "Единица относительно корневого размера шрифта."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "b439a7da-0c2f-4510-9886-781e9cee93f8",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 6,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Flexbox",
-        "body": "<p>Flex раскладывает элементы в строку или столбец и выравнивает их. Им делается 80% вёрстки: шапка, кнопки в ряд, карточки, центрирование.</p><pre><code>.header {\n  display: flex;\n  align-items: center;            /* по вертикали */\n  justify-content: space-between; /* по горизонтали */\n  gap: 24px;                      /* расстояние между элементами */\n}\n\n.cards {\n  display: flex;\n  flex-wrap: wrap;                /* переносить на новую строку */\n  gap: 20px;\n}\n.card { flex: 1 1 280px; }        /* растягивайся, сжимайся, база 280px */\n\n.center {                         /* центр по обеим осям */\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}</code></pre><ul><li><b>flex-direction: column</b> — в столбец.</li><li><b>justify-content</b> — вдоль основной оси: flex-start, center, space-between.</li><li><b>align-items</b> — поперёк: center, flex-start, stretch.</li><li><b>gap</b> вместо margin между элементами.</li></ul><p>Потренируйся в игре <b>Flexbox Froggy</b> (flexboxfroggy.com): 24 уровня, полчаса, и flex понятен навсегда.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Выстраиваешь элементы в одну ось и управляешь распределением пространства.</p><h3>Основные свойства</h3><ul><li>display:flex включает flex-контейнер.</li><li>flex-direction задаёт направление главной оси.</li><li>justify-content распределяет элементы по главной оси.</li><li>align-items выравнивает по поперечной оси.</li><li>gap задаёт расстояние между элементами.</li><li>flex-wrap разрешает перенос.</li></ul><pre><code>.cards {\\n  display: flex;\\n  gap: 24px;\\n  flex-wrap: wrap;\\n}\\n.card { flex: 1 1 260px; }</code></pre><p>Помни: главная ось меняется вместе с flex-direction. Поэтому justify-content не всегда означает горизонтальное выравнивание.</p><h3>Практика</h3><p>Собери ряд из трёх карточек услуг. Сделай одинаковые интервалы, разреши перенос и проверь узкую ширину.</p>",
+        "quiz": [
+          [
+            "По какой оси работает justify-content?",
+            "По главной оси flex-контейнера."
+          ],
+          [
+            "Для чего нужен flex-wrap?",
+            "Чтобы элементы могли переноситься на следующую строку."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "0a5da877-a55e-47fe-951f-4c7714901984",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 7,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Grid",
-        "body": "<p>Grid — раскладка по сетке из строк и колонок. Идеален для карточек, галерей и сложных блоков.</p><pre><code>.grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);  /* три равные колонки */\n  gap: 24px;\n}\n\n/* сетка, которая сама подстраивается под ширину — без медиазапросов */\n.grid-auto {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));\n  gap: 20px;\n}\n\n/* элемент на две колонки */\n.card--wide { grid-column: span 2; }</code></pre><p><b>Flex или Grid?</b></p><p>Flex — когда элементы идут в одну линию (меню, кнопки, шапка). Grid — когда нужна сетка в двух направлениях (карточки, галерея, сложный блок с картинкой и текстом).</p><p>Тренажёр: <b>Grid Garden</b> (cssgridgarden.com).</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Создаёшь двумерную сетку для карточек и сложных композиций.</p><h3>Основные свойства</h3><pre><code>.grid {\\n  display: grid;\\n  grid-template-columns: repeat(3, minmax(0, 1fr));\\n  gap: 24px;\\n}</code></pre><p>Grid управляет строками и колонками. minmax(0, 1fr) помогает не давать длинному содержимому раздвигать колонку сверх ожидаемого. Для адаптива число колонок можно менять через media queries или auto-fit/minmax.</p><h3>Когда Flexbox, когда Grid</h3><p>Flexbox удобен для расположения в одном направлении — например, меню или ряд кнопок. Grid удобен, когда важны одновременно строки и колонки — например, сетка карточек или галерея.</p><h3>Практика</h3><p>Сделай сетку из шести карточек: три колонки на широком экране, две на планшете и одну на телефоне. Проверь длинные заголовки.</p>",
+        "quiz": [
+          [
+            "Когда Grid особенно полезен?",
+            "Когда нужно управлять строками и колонками одновременно."
+          ],
+          [
+            "Что делает minmax(0, 1fr)?",
+            "Задаёт гибкий размер колонки и ограничивает минимальный размер нулём."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "c6ddbfbc-d347-4abe-9db6-bd1877de4b36",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 8,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Позиционирование",
-        "body": "<pre><code>.hero { position: relative; }          /* точка отсчёта для детей */\n.hero__badge {\n  position: absolute;                     /* относительно .hero */\n  top: 20px; right: 20px;\n}\n\n.header {\n  position: sticky;                       /* прилипает при прокрутке */\n  top: 0;\n  z-index: 10;                            /* поверх остального */\n}\n\n.chat-btn {\n  position: fixed;                        /* относительно окна */\n  right: 20px; bottom: 20px;\n}</code></pre><ul><li><b>relative</b> — остаётся на месте, но становится точкой отсчёта для absolute-детей.</li><li><b>absolute</b> — вынимается из потока и ставится по координатам внутри ближайшего relative-родителя.</li><li><b>fixed</b> — привязан к окну, не скроллится.</li><li><b>sticky</b> — обычный, пока не доскроллили, потом прилипает.</li><li><b>z-index</b> — кто сверху. Работает только у позиционированных элементов.</li></ul><p>Не верстай всё на absolute: на другом экране всё разъедется. Absolute — только для декора и значков поверх.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Понимаешь normal flow и используешь position без случайных наложений.</p><h3>Основные значения</h3><ul><li>static — обычный поток документа.</li><li>relative — остаётся в потоке, но может смещаться; также задаёт контекст для absolute-потомков.</li><li>absolute — позиционируется относительно ближайшего позиционированного предка.</li><li>fixed — привязан к окну браузера.</li><li>sticky — ведёт себя как обычный элемент, пока не достигает заданного порога прокрутки.</li></ul><p>z-index работает в контексте наложения и не всегда сравнивает элементы напрямую между разными контекстами. Не исправляй всё огромным z-index, сначала найди причину.</p><h3>Практика</h3><p>Сделай бейдж поверх изображения карточки через position:absolute внутри position:relative. Проверь, что карточка сохраняет размеры и бейдж не перекрывает важный текст.</p>",
+        "quiz": [
+          [
+            "Относительно чего позиционируется absolute?",
+            "Относительно ближайшего позиционированного предка, если он есть."
+          ],
+          [
+            "Почему большой z-index не всегда помогает?",
+            "Элементы могут находиться в разных контекстах наложения."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "82cd2de0-e631-42a9-be57-b45c5ddef5bb",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 9,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Адаптив: mobile-first",
-        "body": "<p>Сначала пишешь стили для телефона, потом медиазапросами добавляешь изменения для широких экранов. Так меньше кода и меньше ошибок.</p><pre><code>.container {\n  max-width: var(--container);\n  margin: 0 auto;\n  padding: 0 16px;\n}\n\n.cards { display: grid; gap: 16px; }          /* телефон: одна колонка */\n\n@media (min-width: 768px) {                   /* планшет */\n  .cards { grid-template-columns: repeat(2, 1fr); }\n}\n\n@media (min-width: 1200px) {                  /* компьютер */\n  .cards { grid-template-columns: repeat(3, 1fr); gap: 24px; }\n  .container { padding: 0 24px; }\n}</code></pre><p><b>Правила адаптива</b></p><ul><li>Нет горизонтальной прокрутки на 320px. Проверяй в DevTools.</li><li>Текст не меньше 16px, кнопки высотой от 44px.</li><li>Картинки: max-width: 100%.</li><li>Размеры заголовков через clamp, чтобы меньше медиазапросов.</li><li>Проверяй на реальном телефоне, а не только в DevTools.</li></ul>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Пишешь стили сначала для узкого экрана, затем расширяешь композицию.</p><h3>Mobile-first</h3><p>Базовые стили задают компактную версию. Медиа-запросы добавляют изменения для более широких экранов. Это помогает не переопределять десктопные правила на каждом шаге.</p><pre><code>.cards { display: grid; grid-template-columns: 1fr; gap: 16px; }\\n@media (min-width: 700px) {\\n  .cards { grid-template-columns: repeat(2, 1fr); }\\n}\\n@media (min-width: 1000px) {\\n  .cards { grid-template-columns: repeat(3, 1fr); }\\n}</code></pre><h3>Что тестировать</h3><p>Проверяй переполнение, длинные слова, изображения, меню, кнопки, форму и расстояния. Не привязывай дизайн к одной конкретной модели телефона.</p><h3>Практика</h3><p>Сделай секцию карточек mobile-first. Проверь 320, 375, 768 и 1440 px, затем добавь брейкпоинты только там, где они действительно нужны.</p>",
+        "quiz": [
+          [
+            "Что задаёт mobile-first подход?",
+            "Базовые стили для узкого экрана, затем расширения через media queries."
+          ],
+          [
+            "Нужно ли проверять только популярные ширины?",
+            "Нет. Нужны промежуточные размеры и поиск точек, где ломается композиция."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "0d4f7a1a-e52c-451c-934e-a5b11546f653",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 10,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
@@ -1641,56 +1731,92 @@
       {
         "kind": "lesson",
         "title": "Из Figma в код",
-        "body": "<ol><li><b>Режим разработчика.</b> В макете выбери элемент: справа видны размеры, отступы, шрифт, цвет. В Figma есть Dev Mode, но и в обычном режиме всё видно на вкладке Inspect/Properties.</li><li><b>Отступы между элементами</b> — зажми Alt (Option на Mac) и наведи на соседний элемент.</li><li><b>Цвета и шрифты</b> — выпиши сразу в переменные :root.</li><li><b>Сетка макета</b> — найди ширину контейнера (обычно 1140–1280px) и боковые поля.</li><li><b>Экспорт картинок</b> — выдели слой → справа внизу Export → формат PNG/JPG ×2, иконки в SVG. Потом сожми в WebP через squoosh.app.</li><li><b>Порядок вёрстки</b> — сверху вниз по блокам: шапка, первый экран, следующий раздел. Сначала разметка всего блока, потом стили, потом адаптив.</li></ol><p>Не гонись за пикселем в пиксель с первого раза. Главное — правильная структура, ровные отступы и адаптив. Точность придёт с опытом.</p><p>Если у заказчика нет мобильного макета, адаптив придумываешь сам: в одну колонку, крупнее кнопки, меньше заголовки.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Переводишь макет в HTML/CSS, сохраняя структуру, визуальную иерархию и адаптив.</p><h3>До написания кода</h3><ol><li>Изучи страницы и компоненты макета.</li><li>Определи повторяющиеся элементы и дизайн-токены: цвета, шрифты, отступы.</li><li>Проверь размеры фреймов и варианты для мобильного.</li><li>Экспортируй изображения и иконки в подходящем формате.</li><li>Составь семантическую структуру HTML.</li></ol><h3>Не копируй пиксели вслепую</h3><p>Макет — ориентир, но в браузере текст может переноситься иначе из-за шрифта, рендеринга и ширины. Сохраняй смысл и визуальную иерархию, а не абсолютные координаты каждого элемента.</p><h3>Практика</h3><p>Возьми один экран из Figma. Сначала выпиши структуру и токены, затем сверстай. Сравни скриншоты на одинаковой ширине и исправь заметные расхождения.</p>",
+        "quiz": [
+          [
+            "Что нужно извлечь из макета до верстки?",
+            "Структуру, повторяющиеся компоненты, токены, размеры и ресурсы."
+          ],
+          [
+            "Нужно ли копировать абсолютные координаты всех элементов?",
+            "Нет. Нужно сохранить структуру и визуальную иерархию адаптивным кодом."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "e7682b35-6ccf-496d-8af2-f8e2bf2c37bd",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 12,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "JavaScript-минимум: меню, модалка, аккордеон",
-        "body": "<p>Для вёрстки достаточно уметь найти элемент, повесить на него клик и переключить класс. Вся красота в CSS, JS только меняет классы.</p><p class=\"fname\">js/main.js</p><pre><code>// Бургер-меню\nconst burger = document.querySelector(&#x27;.burger&#x27;);\nconst nav = document.querySelector(&#x27;.nav&#x27;);\nburger.addEventListener(&#x27;click&#x27;, () =&gt; {\n  nav.classList.toggle(&#x27;nav--open&#x27;);\n  burger.setAttribute(&#x27;aria-expanded&#x27;, nav.classList.contains(&#x27;nav--open&#x27;));\n});\n\n// Модальное окно\nconst modal = document.querySelector(&#x27;.modal&#x27;);\ndocument.querySelectorAll(&#x27;[data-modal-open]&#x27;).forEach(btn =&gt; {\n  btn.addEventListener(&#x27;click&#x27;, () =&gt; modal.classList.add(&#x27;modal--open&#x27;));\n});\nmodal.addEventListener(&#x27;click&#x27;, e =&gt; {\n  if (e.target === modal || e.target.closest(&#x27;[data-modal-close]&#x27;)) {\n    modal.classList.remove(&#x27;modal--open&#x27;);\n  }\n});\ndocument.addEventListener(&#x27;keydown&#x27;, e =&gt; {\n  if (e.key === &#x27;Escape&#x27;) modal.classList.remove(&#x27;modal--open&#x27;);\n});</code></pre><pre><code>&lt;!-- Аккордеон без JS вообще --&gt;\n&lt;details class=&quot;faq&quot;&gt;\n  &lt;summary&gt;Сколько длится ремонт?&lt;/summary&gt;\n  &lt;p&gt;Косметический — от 3 недель, капитальный — от 2 месяцев.&lt;/p&gt;\n&lt;/details&gt;</code></pre><p class=\"fname\">css/style.css</p><pre><code>.nav { display: none; }\n.nav--open { display: flex; }\n@media (min-width: 1024px) { .nav { display: flex; } .burger { display: none; } }\n\n.modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.6); }\n.modal--open { display: grid; }</code></pre>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Добавляешь базовое взаимодействие и управляешь состоянием элементов без inline-обработчиков.</p><h3>Идея события</h3><p>JavaScript находит элемент, слушает событие и меняет состояние интерфейса. Для доступного управления используй button, aria-expanded и понятные подписи.</p><pre><code>const button = document.querySelector(\".menu-toggle\");\\nconst menu = document.querySelector(\".menu\");\\nbutton.addEventListener(\"click\", () => {\\n  const isOpen = button.getAttribute(\"aria-expanded\") === \"true\";\\n  button.setAttribute(\"aria-expanded\", String(!isOpen));\\n  menu.hidden = isOpen;\\n});</code></pre><h3>Три сценария</h3><ul><li>Меню: открыть/закрыть и обновить aria-expanded.</li><li>Модалка: открыть, закрыть по кнопке и Escape, вернуть фокус.</li><li>Аккордеон: раскрыть ответ и сообщить состояние вспомогательным технологиям.</li></ul><h3>Практика</h3><p>Сделай мобильное меню и аккордеон FAQ. Проверь управление клавиатурой, видимый фокус и работу без ошибок в консоли.</p>",
+        "quiz": [
+          [
+            "Для чего нужен aria-expanded?",
+            "Чтобы сообщить состояние раскрываемого элемента вспомогательным технологиям."
+          ],
+          [
+            "Что должно закрывать модальное окно помимо кнопки?",
+            "Как минимум Escape, с корректным управлением фокусом."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "fc7c5f23-3ffe-42f4-8ee0-816456992468",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 13,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Плавность: transition и анимации",
-        "body": "<pre><code>.btn {\n  transition: background .2s, transform .2s;\n}\n.btn:hover { transform: translateY(-2px); }\n\n.card { transition: box-shadow .3s; }\n.card:hover { box-shadow: 0 12px 32px rgba(0,0,0,.12); }\n\n/* появление */\n@keyframes fade-up {\n  from { opacity: 0; transform: translateY(20px); }\n  to   { opacity: 1; transform: none; }\n}\n.hero__title { animation: fade-up .6s ease both; }\n\n/* уважаем тех, у кого анимации выключены */\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation: none !important; transition: none !important; }\n}</code></pre><p>Анимируй только <b>transform</b> и <b>opacity</b>: они не тормозят. Анимация width, top, margin заставляет браузер перерисовывать страницу, и на телефоне всё дёргается.</p><p>Правило вкуса то же, что в Tilda: 0.2–0.6 секунды, пара эффектов на экран.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Добавляешь аккуратные состояния интерфейса и не ухудшаешь доступность.</p><h3>Transition</h3><pre><code>.button { transition: background-color .2s ease, transform .2s ease; }\\n.button:hover { transform: translateY(-2px); }</code></pre><p>Анимируй конкретные свойства, а не всё подряд через transition: all. Для производительности чаще безопаснее transform и opacity, чем постоянное изменение геометрии.</p><h3>Доступность</h3><p>Учитывай prefers-reduced-motion: пользователь может предпочитать уменьшенное движение. Не используй мигание и эффекты, которые мешают читать или управлять страницей.</p><h3>Практика</h3><p>Добавь hover/focus для кнопки и плавное раскрытие небольшого элемента. Проверь prefers-reduced-motion и убедись, что функциональность остаётся доступной.</p>",
+        "quiz": [
+          [
+            "Почему не всегда стоит использовать transition:all?",
+            "Это может анимировать лишние свойства и ухудшить контроль производительности."
+          ],
+          [
+            "Как учитывать предпочтение уменьшенного движения?",
+            "Использовать prefers-reduced-motion и сокращать/отключать необязательную анимацию."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "f04bdc78-f526-44ad-8a46-32a7b4c98bf2",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 14,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
       {
         "kind": "lesson",
         "title": "Быстрая вёрстка: картинки и шрифты",
-        "body": "<ul><li><b>WebP</b> вместо PNG и JPG: в разы легче. Сжимай в squoosh.app.</li><li><b>loading=\"lazy\"</b> у всех картинок ниже первого экрана.</li><li><b>Размер картинки</b> под место: для карточки 600px, а не 4000px.</li><li><b>Шрифты</b>: 1–2 семейства, 2–3 начертания, с параметром display=swap.</li><li><b>Скрипты</b> в конце или с атрибутом defer.</li><li><b>Проверка</b>: pagespeed.web.dev, цель — 90+ на компьютере и 80+ на телефоне.</li></ul><pre><code>&lt;img src=&quot;img/work-1.webp&quot; alt=&quot;Кухня после ремонта&quot;\n     width=&quot;600&quot; height=&quot;400&quot; loading=&quot;lazy&quot;&gt;</code></pre><p><b>Валидация</b>: прогони страницу через validator.w3.org. Ошибки вроде незакрытых тегов ломают вёрстку в неожиданных местах.</p>",
-        "quiz": [],
+        "body": "<h3>Результат урока</h3><p>Оптимизируешь ресурсы страницы и понимаешь, что влияет на скорость загрузки.</p><h3>Изображения</h3><ul><li>Выбирай формат под задачу: WebP/AVIF для фото при поддержке, SVG для простой векторной графики.</li><li>Не загружай картинку в десятки раз больше отображаемого размера.</li><li>Задавай width/height или aspect-ratio, чтобы уменьшить скачки макета.</li><li>Используй loading=\"lazy\" для изображений ниже первого экрана, но не откладывай критичное главное изображение.</li><li>Добавляй alt по смыслу.</li></ul><h3>Шрифты</h3><p>Подключай только нужные начертания, используй современные форматы и корректные font-display. Локальные шрифты используй только при наличии права на распространение.</p><h3>Практика</h3><p>Оптимизируй изображения учебного лендинга, сравни размер файлов до и после. Проверь загрузку страницы в DevTools и зафиксируй самые тяжёлые ресурсы.</p>",
+        "quiz": [
+          [
+            "Стоит ли лениво загружать главное изображение первого экрана?",
+            "Обычно нет: критичное изображение не следует откладывать."
+          ],
+          [
+            "Зачем задавать размеры изображения заранее?",
+            "Чтобы браузер зарезервировал место и уменьшил скачки макета."
+          ]
+        ],
         "task": [],
         "xp": 50,
         "id": "c714dff7-8c5f-4519-a4a8-44247429dbd0",
         "module_id": "24fcb844-8572-44e8-8cf7-b86c0e75660d",
         "pos": 15,
-        "duration": "",
+        "duration": "15–20 минут",
         "video": "",
         "files": []
       },
