@@ -1,0 +1,49 @@
+/* Run from repository root: node tests/smoke.cjs. No production requests. */
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const source=fs.readFileSync("index.html","utf8");
+const curriculum=JSON.parse(fs.readFileSync("v2-default.json","utf8"));
+const portfolio=JSON.parse(fs.readFileSync("projects/portfolio-briefs.json","utf8"));
+const items=curriculum.flatMap(x=>x.items);
+assert.equal(curriculum.length,12);
+assert.equal(new Set(items.map(x=>x.id)).size,items.length);
+assert.equal(portfolio.projects.length,5);
+for(const p of portfolio.projects)assert.ok(items.some(x=>x.id===p.assignment_id&&x.kind==="homework"),p.name);
+for(const m of curriculum)for(const [i,it] of m.items.entries()){assert.equal(it.module_id,m.id);assert.equal(it.pos,i);assert.ok(it.body&&it.title)}
+const elements=new Map();
+const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",isConnected:true,addEventListener(){},remove(){},querySelectorAll(){return[]},classList:{toggle(){},add(){},remove(){}}});return elements.get(id)};
+const env={console,URL,Date,JSON,Math,Promise,setTimeout:()=>0,clearTimeout(){},matchMedia:()=>({matches:true}),requestAnimationFrame(){},location:{hash:"#school"},localStorage:{getItem:k=>k==="wt-map"?"list":null,setItem(){}},document:{getElementById:el,addEventListener(){},querySelectorAll:()=>[],createElement:()=>el("new"),body:{appendChild(){}}},fetch:async path=>({ok:true,json:async()=>path.includes("portfolio")?portfolio:curriculum}),supabase:{createClient:()=>({auth:{onAuthStateChange(){}}})},DOMPurify:{sanitize:(s,{ALLOWED_TAGS})=>{assert.ok(ALLOWED_TAGS.includes("h3"));assert.ok(ALLOWED_TAGS.includes("section"));return s}}};
+env.window=env;env.addEventListener=()=>{};env.setInterval=()=>0;
+const ctx=vm.createContext(env);
+const app=source.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+assert.ok(app.endsWith("\n}\n")||app.includes("start();\n}"));
+const injected=app.replace(/start\(\);\s*}\s*$/, `
+globalThis.test={
+ init(mods,items){me={id:"test",email:"test@example.invalid"};profile={id:"test",name:"Тест",goal:100000,created_at:"2025-01-01",is_admin:false};Object.assign(V2,{mods,items,done:{},subs:[],hwc:[],loaded:true});},
+ V2,nextAction,isDone,isPassed,curriculumPlan,moduleProgress,itemState,
+ route(r){route=r}, drawSchool,drawProjects,drawItem,drawMe,
+ setItem(id){location.hash="#s-"+id;route="item"}, setTab(t){v2tab=t},getTab(){return v2tab}
+};}
+`);
+vm.runInContext(injected,ctx);
+const t=ctx.test,M=curriculum.map(({items,...m})=>m);
+(async()=>{
+ t.init(M,items);
+ const first=items.find(x=>x.kind==="lesson"),hw=items.find(x=>x.kind==="homework");
+ t.V2.subs=[{id:"s-test",item_id:hw.id,status:"redo",created_at:"2025-01-01",files:[]}];
+ assert.equal(t.nextAction(items).id,hw.id);
+ assert.equal(t.isPassed(hw),false);
+ await t.drawSchool(el("view"));assert.match(el("view").innerHTML,/Требуется доработка/);assert.match(el("view").innerHTML,/133|108 уроков/);assert.equal((el("view").innerHTML.match(/wt-metrics/g)||[]).length,1);
+ t.V2.subs[0].status="sent";assert.equal(t.isPassed(hw),true);assert.equal(t.isDone(hw),false);
+ t.V2.subs[0].status="accepted";assert.equal(t.isDone(hw),true);
+ t.V2.done[first.id]="2025-01-01";assert.equal(t.isDone(first),true);
+ const plan=t.curriculumPlan(curriculum,M,items);assert.equal(plan.items.length,items.length);assert.equal(plan.items[0].id,first.id);
+ // Simulate older database: different IDs, same titles, uploaded recordings/files.
+ const oldMods=M.map((m,i)=>({...m,id:"legacy-m-"+i})),old=items.map((it,i)=>({...it,id:"legacy-i-"+i,module_id:oldMods[M.findIndex(m=>m.id===it.module_id)].id,video:i===0?"https://youtu.be/fixture":"",files:i===0?[{name:"material.pdf",path:"fixture"}]:[]}));
+ const mapped=t.curriculumPlan(curriculum,oldMods,old);assert.equal(mapped.items[0].id,"legacy-i-0");assert.equal(mapped.items[0].video,"https://youtu.be/fixture");assert.equal(mapped.items[0].files[0].name,"material.pdf");
+ assert.throws(()=>t.curriculumPlan(curriculum,oldMods,[...old,{...old[0],id:"duplicate"}]),/Дубликат/);
+ t.setItem(first.id);await t.drawItem(el("view"),"s-"+first.id);assert.ok(el("view").innerHTML.includes(first.title));assert.ok(!el("view").innerHTML.includes("novid"));assert.match(el("v2pane").innerHTML,/<h3>/);assert.match(el("view").innerHTML,/Пройден ✓/);
+ t.setTab("my");t.setItem(hw.id);await t.drawItem(el("view"),"s-"+hw.id);assert.equal(t.getTab(),"notes");assert.match(el("v2pane").innerHTML,/data-hw=/);assert.match(el("v2pane").innerHTML,/rubric/);
+ t.route("projects");await t.drawProjects(el("view"));assert.equal((el("view").innerHTML.match(/class="card wt-project"/g)||[]).length,5);for(const p of portfolio.projects)assert.ok(el("view").innerHTML.includes("#s-"+p.assignment_id));
+ t.route("me");await t.drawMe(el("view"));assert.match(el("view").innerHTML,/Тест/);assert.match(el("view").innerHTML,/Настройки/);
+ console.log("PASS: curriculum IDs, 5 assignments, progress and review states, safe sync mapping, dashboard, lesson markup, project links, student profile.");
+})().catch(err=>{console.error(err);process.exitCode=1});
