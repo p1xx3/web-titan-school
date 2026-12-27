@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>web_titan — школа Tilda</title>
-<meta name="description" content="Онлайн-школа Tilda от web_titan: 7 дней уроков и практики, личный кабинет, проверка работ и трекер заработка на фрилансе.">
+<title>web_titan — школа веб-разработки</title>
+<meta name="description" content="Web Titan — практическое обучение созданию сайтов, работе с конструкторами, дизайну и веб-разработке.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,6 +61,20 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
 .seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .msg{font-size:14px;color:var(--rose);min-height:20px}
 .linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;padding:8px 0;justify-self:start}
+
+/* Web Titan v3 foundation: learner dashboard */
+.wt-welcome{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:24px;margin:26px 0 16px;padding:30px clamp(22px,4vw,42px);border:1px solid #59405f;border-radius:24px;background:radial-gradient(500px 220px at 85% 20%,rgba(255,143,163,.18),transparent 70%),linear-gradient(120deg,#30203a,#211629 72%)}
+.wt-eyebrow{font-size:11px;letter-spacing:.16em;font-weight:700;color:var(--rose)}
+.wt-welcome h3{margin-top:10px;font-size:clamp(24px,3vw,34px);max-width:620px}
+.wt-welcome p{margin:9px 0 0;color:var(--mute);max-width:560px}
+.wt-welcome-mark{font:700 clamp(46px,8vw,82px)/1 "Inter Tight";letter-spacing:-.08em;color:rgba(255,255,255,.12);white-space:nowrap}
+.wt-welcome-mark span{color:var(--rose);font-size:.55em;vertical-align:top}
+.wt-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.wt-quick a{display:flex;align-items:center;gap:13px;min-height:78px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.wt-quick a:hover{border-color:var(--rose);transform:translateY(-2px)}
+.wt-quick-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg3);color:var(--rose);font-size:20px;font-weight:700}
+.wt-quick b,.wt-quick small{display:block}.wt-quick b{font-size:14px}.wt-quick small{margin-top:3px;color:var(--mute);font-size:12px}
+@media(max-width:700px){.wt-welcome{padding:24px 20px}.wt-welcome-mark{display:none}.wt-quick{grid-template-columns:1fr}.wt-quick a{min-height:68px}}
 </style>
 <div id="boot" class="boot">Загрузка…</div>
 
@@ -68,8 +82,8 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
  <div class="art">
   <div class="row" style="justify-content:flex-start;gap:14px"><img src="logo.png" alt="web_titan"><div><b style="font:700 22px 'Inter Tight'">web_titan</b><div class="small">школа Tilda</div></div></div>
   <div>
-   <h1>Школа <b>Tilda</b><br>за семь дней</h1>
-   <ul><li>Урок и практика на каждый день</li><li>Личный кабинет и прогресс</li><li>Проверка работ с комментариями</li><li>Трекер заработка на фрилансе</li></ul>
+   <h1>Создавай сайты.<br><b>Строй карьеру.</b></h1>
+   <ul><li>Практика на реальных проектах</li><li>Пошаговое развитие веб-навыков</li><li>Домашние задания с обратной связью</li><li>Портфолио и первые заказы</li></ul>
   </div>
   <div class="row" style="justify-content:flex-start;gap:12px"><img src="ava.jpg" alt="" style="width:48px;height:48px;border-radius:50%"><div><span class="small">автор курса</span><br><b>p1xx</b></div></div>
  </div>
@@ -461,6 +475,15 @@ function drawLearn(v){
  v.innerHTML=`<div class="wrap" style="padding-top:36px">
   <h2>Привет, ${esc(profile.name||"ученик")}</h2>
   <p class="lead">${profile.is_admin?"Ты админ: тебе открыты все дни. Ученики видят их по очереди.":"Дни открываются по очереди: следующий станет доступен, когда закроешь теорию и все шаги практики предыдущего. Готовую практику сдавай на проверку прямо в карточке дня."}</p>
+  <div class="wt-welcome">
+   <div><span class="wt-eyebrow">ТВОЯ ОБУЧАЮЩАЯ СРЕДА</span><h3>От первого макета до готового сайта</h3><p>Учись через практику, собирай проекты и постепенно расширяй свои навыки.</p></div>
+   <div class="wt-welcome-mark" aria-hidden="true">WT<span>✳</span></div>
+  </div>
+  <div class="wt-quick">
+   <a href="#days"><span class="wt-quick-icon">↗</span><span><b>Продолжить обучение</b><small>Вернись к текущему этапу</small></span></a>
+   <a href="#money"><span class="wt-quick-icon">₽</span><span><b>Мои заказы</b><small>Следи за целью и заработком</small></span></a>
+   <a href="#me"><span class="wt-quick-icon">◎</span><span><b>Мой профиль</b><small>Настройки и личные данные</small></span></a>
+  </div>
   <div class="hero">
    <div class="card"><div class="small">Твой прогресс</div><div class="big" style="margin-top:10px">${p}%</div><div class="bar"><i style="width:${p}%"></i></div><div class="small">Пройдено ${o} из ${t} пунктов</div>
     <div class="dots">${lessons.map((L,i)=>{const ks=keys(L),c=ks.filter(k=>prog[k]).length;return `<a href="#day-${L.day}" class="${c===ks.length?"done":""} ${unlocked(i)?"":"lock"}"><b>${L.day}</b>${unlocked(i)?c+"/"+ks.length:"закрыт"}</a>`}).join("")}</div></div>
