@@ -352,6 +352,16 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 
 <style>
 /* Web Titan: course workspace */
+.wt-home .hi{justify-content:space-between;align-items:end;gap:8px}.wt-home .hi h2{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.035em}
+.wt-home .hi p{margin:8px 0 0}.wt-home .home-overview{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;margin-top:24px}
+.home-resume{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(22px,3vw,34px);background:radial-gradient(520px 260px at 100% 0%,#63435466,transparent 70%),var(--bg2);border-color:#614653;min-height:240px}
+.home-resume h3{font-size:clamp(26px,3.8vw,40px);line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere;margin:12px 0 8px}.home-resume .go{max-width:340px;margin-top:0}.home-resume .lead{margin:0}.home-resume .small{color:var(--mute)}
+.home-progress{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px}.home-progress .big{font-size:64px;letter-spacing:-.04em}.home-progress .bar{margin:12px 0 6px}
+.wt-home .wt-path-choice{margin-top:30px}.wt-home .wt-path-option{min-height:0;padding:22px;gap:9px}.wt-path-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
+.wt-home .wt-path-option.chosen{box-shadow:none}.wt-home .wt-metrics{margin-top:16px}
+.wt-home .wt-dash-links{grid-template-columns:repeat(3,minmax(0,1fr))}.wt-home .wt-dash-links a{min-height:90px}
+.home-admin{margin-top:18px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.home-admin summary{color:var(--mute)}
+@media(max-width:800px){.wt-home .home-overview{grid-template-columns:1fr}.wt-home .wt-dash-links{grid-template-columns:1fr}.home-resume{min-height:0}.home-progress{padding:20px}}
 .wt-resume{background:radial-gradient(460px 380px at 85% 50%,#49326155,transparent 75%),var(--bg2);grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);align-items:stretch}
 .wt-resume .ctext{min-height:290px;padding:12px;gap:12px}.wt-resume .ctext h3{line-height:1.13;font-size:clamp(28px,3vw,40px)}.wt-resume .ctext .lead{margin:0}
 .wt-next-card{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:0;background:linear-gradient(140deg,#6145aa,#322364 75%);border:1px solid #7d68c1;overflow:hidden}
@@ -441,17 +451,12 @@ function show(w){$("boot").classList.toggle("hidden",w!=="boot");$("auth").class
 /* ---------- data ---------- */
 async function loadMine(){
  const uid=me.id;
- const [p,l,pr,s,o]=await Promise.all([
+ const [p,o]=await Promise.all([
   sb.from("profiles").select("*").eq("id",uid).single(),
-  sb.from("lessons").select("*").order("day"),
-  sb.from("progress").select("key,done").eq("user_id",uid),
-  sb.from("submissions").select("*").eq("user_id",uid).order("created_at",{ascending:false}),
   sb.from("orders").select("*").eq("user_id",uid).order("created_at",{ascending:false})]);
- if(p.error)throw p.error;
- profile=p.data;lessons=l.data||[];prog={};(pr.data||[]).forEach(r=>{if(r.done)prog[r.key]=true});subs=s.data||[];orders=o.data||[];
- const ids=subs.map(x=>x.id);
- comments=ids.length?((await sb.from("comments").select("*").in("submission_id",ids).order("created_at")).data||[]):[];
- if(profile.is_admin&&!lessons.length)await seedLessons();
+ if(p.error||o.error)throw p.error||o.error;
+ profile=p.data;orders=o.data||[];
+ lessons=[];prog={};subs=[];comments=[];
 }
 async function seedLessons(){try{const r=await fetch("lessons-default.json");const d=await r.json();const {error}=await sb.from("lessons").upsert(d);if(!error){lessons=d;toast("Залил стандартные уроки")}}catch(e){}}
 
@@ -473,20 +478,21 @@ async function start(){
 window.addEventListener("hashchange",go);
 async function go(){
  if(!profile)return;
- const h=location.hash.slice(1);
- const valid=["school","projects","learn","money","me"].concat(profile.is_admin?["students","review","lessons"]:[]);
- route=valid.includes(h)?h:(h.startsWith("day-")?"learn":(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")?"item":"school")));
+ let h=location.hash.slice(1);
+ if(h==="learn"||h==="lessons"||h.startsWith("day-")){history.replaceState(null,"",location.pathname+location.search+"#school");h="school"}
+ const valid=["school","projects","money","me"].concat(profile.is_admin?["students","review"]:[]);
+ route=valid.includes(h)?h:(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")?"item":"school"));
  drawTabs();
  const v=$("view");
- try{await ({learn:drawLearn,projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,lessons:drawEditor,student:drawStudent,school:drawSchool,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
+ try{await ({projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,student:drawStudent,school:drawSchool,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
  if(location.hash.slice(1)!==h)return;
- $("jump").classList.toggle("hidden",route!=="learn");
- if(h.startsWith("day-")){const el=$(h);if(el)el.scrollIntoView()}else window.scrollTo(0,0);
+ $("jump").classList.add("hidden");
+ window.scrollTo(0,0);
 }
 let pending=0;
 function drawTabs(){
- const t=[["school","Моя школа"],["projects","Проекты"],["learn","Архив · 7 дней"],["money","Заработок"]];
- if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"],["lessons","Редактор уроков"]);
+ const t=[["school","Моя школа"],["projects","Проекты"],["money","Заработок"]];
+ if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"]);
  $("tabs").innerHTML=t.map(([k,n])=>`<a href="#${k}" class="${route===k||(k==="students"&&route==="student")||(k==="school"&&route==="item")?"on":""}">${n}${k==="review"&&pending?`<span class="cnt">${pending}</span>`:""}</a>`).join("");
 }
 
@@ -625,47 +631,54 @@ setInterval(tick,1000);
 /* ---------- admin: students ---------- */
 let all=null;
 async function loadAll(){
- const [p,pr,s,o,c]=await Promise.all([sb.from("profiles").select("*").order("created_at"),sb.from("progress").select("user_id,key,done"),sb.from("submissions").select("*").order("created_at",{ascending:false}),sb.from("orders").select("*").order("created_at",{ascending:false}),sb.from("comments").select("*").order("created_at")]);
- const pm={};(pr.data||[]).forEach(r=>{if(r.done)(pm[r.user_id]=pm[r.user_id]||{})[r.key]=true});
- all={profiles:p.data||[],prog:pm,subs:s.data||[],orders:o.data||[],comments:c.data||[]};
+ await v2load();
+ const [p,pr,s,o,c]=await Promise.all([sb.from("profiles").select("*").order("created_at"),sb.from("item_done").select("user_id,item_id,done_at"),sb.from("hw_submissions").select("*").order("created_at",{ascending:false}),sb.from("orders").select("*").order("created_at",{ascending:false}),sb.from("hw_comments").select("*").order("created_at")]);
+ for(const r of [p,pr,s,o,c])if(r.error)throw r.error;
+ const pm={};(pr.data||[]).forEach(r=>{(pm[r.user_id]=pm[r.user_id]||{})[r.item_id]=r.done_at});
+ const valid=new Set(V2.items.map(x=>x.id));
+ all={profiles:p.data||[],prog:pm,subs:(s.data||[]).filter(x=>valid.has(x.item_id)),orders:o.data||[],comments:c.data||[]};
  pending=all.subs.filter(x=>x.status==="sent").length;drawTabs();
 }
+function studentProgress(id){
+ const its=ordered(),done=all.prog[id]||{},ss=all.subs.filter(x=>x.user_id===id);
+ const passed=it=>it.kind==="homework"?ss.some(s=>s.item_id===it.id&&s.status==="accepted"):!!done[it.id];
+ const count=its.filter(passed).length,next=its.find(it=>!passed(it));
+ return {count,total:its.length,pc:its.length?Math.round(count/its.length*100):0,next,passed,ss};
+}
 async function drawStudents(v){
- v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Ученики</h2><p class="lead">Загружаю…</p></div>`;
- await loadAll();
+ v.innerHTML='<div class="wrap" style="padding:36px 20px"><h2>Ученики</h2><p class="lead">Загружаю…</p></div>';
+ await loadAll();if(route!=="students")return;
  const st=all.profiles.filter(p=>!p.is_admin);
  v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Ученики</h2>
   <p class="lead">Всего ${st.length}. Ссылка для регистрации: <b style="overflow-wrap:anywhere">${esc(location.origin+location.pathname)}</b> <button class="btn ghost sm" id="cpl">Скопировать</button></p>
-  <div class="card" style="margin-top:24px;padding:12px 16px">${st.length?`<table class="tbl stack"><thead><tr><th>Ученик</th><th>Прогресс</th><th>Сейчас</th><th>Заработал</th><th>На проверке</th></tr></thead><tbody>
-  ${st.map(p=>{const pp=all.prog[p.id]||{},[,,pc]=pct(pp),earn=all.orders.filter(o=>o.user_id===p.id).reduce((a,o)=>a+o.amount,0),pend=all.subs.filter(s=>s.user_id===p.id&&s.status==="sent").length;
-   return `<tr class="click" data-go="st-${esc(p.id)}"><td data-l="Ученик"><b>${esc(p.name||"Без имени")}</b><br><span class="small">${esc(p.email)}</span></td><td data-l="Прогресс"><div class="row" style="flex-wrap:nowrap"><div class="mini" style="flex:1"><i style="width:${pc}%"></i></div><span>${pc}%</span></div></td><td data-l="Сейчас">день ${esc(currentDay(pp))}</td><td data-l="Заработал">${rub(earn)} <span class="small">из ${rub(p.goal)}</span></td><td data-l="На проверке">${pend?`<span class="pill warn">${pend}</span>`:"—"}</td></tr>`}).join("")}</tbody></table>`:`<p>Пока никто не зарегистрировался. Отправь ссылку выше.</p>`}</div></div>`;
- v.querySelectorAll("[data-go]").forEach(r=>r.addEventListener("click",()=>location.hash=r.dataset.go));
+  <div class="card" style="margin-top:24px;padding:12px 16px">${st.length?`<table class="tbl stack"><thead><tr><th>Ученик</th><th>Прогресс</th><th>Следующий материал</th><th>Заработал</th><th>На проверке</th></tr></thead><tbody>
+  ${st.map(p=>{const {pc,next,ss}=studentProgress(p.id),earn=all.orders.filter(o=>o.user_id===p.id).reduce((a,o)=>a+o.amount,0),pend=ss.filter(s=>s.status==="sent").length;
+   return `<tr class="click" data-go="st-${esc(p.id)}"><td data-l="Ученик"><a href="#st-${esc(p.id)}"><b>${esc(p.name||"Без имени")}</b></a><br><span class="small">${esc(p.email)}</span></td><td data-l="Прогресс"><div class="row" style="flex-wrap:nowrap"><div class="mini" style="flex:1"><i style="width:${pc}%"></i></div><span>${pc}%</span></div></td><td data-l="Следующий материал">${esc(next?.title||"—")}</td><td data-l="Заработал">${rub(earn)}</td><td data-l="На проверке">${pend?`<span class="pill warn">${pend}</span>`:"—"}</td></tr>`}).join("")}</tbody></table>`:"<p>Пока никто не зарегистрировался.</p>"}</div></div>`;
  $("cpl").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);e.target.textContent="Скопировано"}catch(err){}});
 }
+function adminHomework(s,showName=false){
+ const it=V2.items.find(i=>i.id===s.item_id),p=all.profiles.find(x=>x.id===s.user_id);
+ return `<div style="margin-top:20px"><div class="row">${showName?`<b>${esc(p?.name||p?.email||"Ученик")}</b>`:""}<span class="small">${esc(it?.title||"Задание")}</span></div>${hwHtml(s,true,all.comments)}</div>`;
+}
 async function drawStudent(v,h){
- const id=h.slice(3);if(!all)await loadAll();
- const p=all.profiles.find(x=>x.id===id);if(!p){v.innerHTML=`<div class="wrap" style="padding:36px 20px">Ученик не найден. <a href="#students">Назад</a></div>`;return}
- const pp=all.prog[id]||{},[o,t,pc]=pct(pp),os=all.orders.filter(x=>x.user_id===id),earn=os.reduce((a,x)=>a+x.amount,0);
- comments=all.comments;
- v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><a href="#students" class="small">← Все ученики</a><h2 style="margin-top:10px">${esc(p.name||"Без имени")}</h2><p class="lead">${esc(p.email)} · с нами с ${fdate(p.created_at)}</p>
-  <div class="hero"><div class="card"><div class="small">Прогресс</div><div class="big" style="margin-top:10px">${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${o} из ${t} пунктов</div>
-   <div class="dots">${lessons.map(L=>{const ks=keys(L),c=ks.filter(k=>pp[k]).length;return `<a class="${c===ks.length?"done":""}"><b>${L.day}</b>${c}/${ks.length}</a>`}).join("")}</div></div>
-   <div class="card"><div class="small">Заработок</div><div class="big" style="margin-top:10px;color:var(--rose)">${rub(earn)}</div><div class="bar"><i style="width:${Math.min(100,earn/p.goal*100)}%"></i></div><div class="small">цель ${rub(p.goal)}</div>
-    <ul class="orders">${os.map(x=>`<li><span>${esc(x.name)}<br><span class="small">${fdate(x.created_at)}</span></span><b>${esc(rub(x.amount))}</b></li>`).join("")||"<li class='small'>Заказов пока нет</li>"}</ul></div></div>
-  <h3 style="font-size:24px;margin-top:32px">Сданные работы</h3>${all.subs.filter(s=>s.user_id===id).map(s=>`<div class="small" style="margin-top:16px">День ${s.day}</div>`+subHtml(s,true)).join("")||"<p class='small'>Пока ничего не сдано.</p>"}</div>`;
+ const id=h.slice(3);await loadAll();if(route!=="student")return;
+ const p=all.profiles.find(x=>x.id===id);if(!p){v.innerHTML='<div class="wrap" style="padding:36px 20px">Ученик не найден. <a href="#students">Назад</a></div>';return}
+ const {count,total,pc,passed,ss}=studentProgress(id),os=all.orders.filter(x=>x.user_id===id),earn=os.reduce((a,x)=>a+x.amount,0);
+ v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><a href="#students" class="small">← Все ученики</a><h2 style="margin-top:10px">${esc(p.name||"Без имени")}</h2><p class="lead">${esc(p.email)}</p>
+  <div class="hero"><div class="card"><div class="small">Прогресс полной программы</div><div class="big" style="margin-top:10px">${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${count} из ${total} уроков и заданий</div>
+  ${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map(m=>{const its=modItems(m.id);return `<div class="row small" style="margin-top:12px"><span>${esc(m.title)}</span><b>${its.filter(passed).length}/${its.length}</b></div>`}).join("")}</div>
+  <div class="card"><div class="small">Заработок</div><div class="big" style="margin-top:10px;color:var(--rose)">${rub(earn)}</div><div class="bar"><i style="width:${Math.min(100,earn/(p.goal||1)*100)}%"></i></div><div class="small">Цель ${rub(p.goal)}</div><ul class="orders">${os.map(x=>`<li><span>${esc(x.name)}</span><b>${rub(x.amount)}</b></li>`).join("")||"<li class='small'>Заказов пока нет</li>"}</ul></div></div>
+  <h3 style="font-size:24px;margin-top:32px">Сданные работы</h3>${ss.map(s=>adminHomework(s)).join("")||"<p class='small'>Пока ничего не сдано.</p>"}</div>`;
  hydrate(v);
 }
 async function drawReview(v){
- v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Проверка</h2><p class="lead">Загружаю…</p></div>`;
- await loadAll();comments=all.comments;
- const name=id=>{const p=all.profiles.find(x=>x.id===id);return p?(p.name||p.email):"?"};
- const L=d=>(lessons.find(x=>x.day===d)||{}).title||"";
- const by=k=>all.subs.filter(s=>k==="sent"?s.status==="sent":s.status!=="sent");
- const block=s=>`<div style="margin-top:20px"><div class="row"><b>${esc(name(s.user_id))}</b><span class="small">День ${s.day} · ${esc(L(s.day))}</span></div>${subHtml(s,true)}</div>`;
- v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Проверка</h2><p class="lead">Открой ссылку, посмотри сайт на компьютере и с телефона, оставь комментарий и прими работу или верни на доработку.</p>
-  <h3 style="font-size:24px;margin-top:28px">Ждут проверки · ${by("sent").length}</h3>${by("sent").map(block).join("")||"<p class='small'>Всё проверено.</p>"}
-  <details style="margin-top:28px"><summary>Проверенные · ${by("done").length}</summary>${by("done").map(block).join("")}</details><div id="v2rev"></div></div>`;
- hydrate(v);try{$("v2rev").innerHTML=await v2review();hydrate($("v2rev"))}catch(e){}
+ v.innerHTML='<div class="wrap" style="padding:36px 20px"><h2>Проверка</h2><p class="lead">Загружаю…</p></div>';
+ await loadAll();if(route!=="review")return;
+ const pend=all.subs.filter(s=>s.status==="sent"),done=all.subs.filter(s=>s.status!=="sent");
+ v.innerHTML=`<div class="wrap" style="padding:36px 20px 56px"><h2>Проверка работ</h2><p class="lead">Оставь комментарий, прими работу или верни её на доработку.</p>
+  <h3 style="font-size:24px;margin-top:28px">Ждут проверки · ${pend.length}</h3>${pend.map(s=>adminHomework(s,true)).join("")||"<p class='small'>Всё проверено.</p>"}
+  <details style="margin-top:28px"><summary>Проверенные · ${done.length}</summary>${done.map(s=>adminHomework(s,true)).join("")}</details></div>`;
+ hydrate(v);
 }
 
 /* ---------- admin: lesson editor ---------- */
@@ -860,10 +873,11 @@ function fastDays(){
 const fastItems=days=>days.flatMap(d=>d.entries.map(e=>e.item).filter(Boolean));
 const dayComplete=d=>d.entries.every(e=>e.item&&isDone(e.item));
 function pathChoiceHtml(path){
- return `<div class="wt-path-choice"><div class="row"><h3>Твой маршрут обучения</h3><span class="small">Можно переключиться в любой момент</span></div>
- <div class="wt-path-options">
-  <button type="button" class="wt-path-option ${path==="deep"?"chosen":""}" data-path="deep" aria-pressed="${path==="deep"}"><span class="small">Подробный маршрут</span><strong>Углублённая Tilda</strong><span>Все уроки Tilda, дизайн, Zero Block, адаптив, формы. Затем — остальные модули школы.</span><span class="wt-path-action">${path==="deep"?"✓ Выбрано":"Выбрать маршрут →"}</span></button>
-  <button type="button" class="wt-path-option ${path==="fast"?"chosen":""}" data-path="fast" aria-pressed="${path==="fast"}"><span class="small">14 дней до начала поиска заказов</span><strong>Быстрый старт</strong><span>Самое необходимое, два сайта, профиль, отклики и переговоры. Без HTML и WordPress на старте.</span><span class="wt-path-action">${path==="fast"?"✓ Выбрано":"Выбрать маршрут →"}</span></button>
+ const deep=ordered(),fast=fastItems(fastDays());
+ const option=(k,title,meta,desc,its)=>{const done=its.filter(isDone).length;return `<button type="button" class="wt-path-option ${path===k?"chosen":""}" data-path="${k}" aria-pressed="${path===k}"><span class="wt-path-meta">${meta}</span><strong>${title}</strong><span>${desc}</span><div class="bar" style="margin:3px 0"><i style="width:${its.length?Math.round(done/its.length*100):0}%"></i></div><span class="row small"><span>${done} / ${its.length} материалов</span><span class="wt-path-action" style="margin:0">${path===k?"✓ Выбрано":"Выбрать →"}</span></span></button>`};
+ return `<div class="wt-path-choice"><div class="row"><h3>Маршруты обучения</h3><span class="small">Общий прогресс сохраняется при переключении</span></div><div class="wt-path-options">
+ ${option("fast","Быстрый старт","14 дней · 2 проекта","Tilda, Zero Block, портфолио, отклики и переговоры. Подготовка к поиску клиентов.",fast)}
+ ${option("deep","Полная программа",V2.mods.length+" модулей · 5 проектов","Углублённая Tilda, дизайн, вёрстка, WordPress и работа с клиентами.",deep)}
  </div></div>`;
 }
 function fastAgenda(days){
@@ -874,7 +888,7 @@ function fastAgenda(days){
 }
 
 async function drawSchool(v){
- v.innerHTML=`<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю новую школу…</p></div>`;
+ v.innerHTML=`<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю обучение…</p></div>`;
  await v2load();
  if(route!=="school")return;
  const path=studyPath(),days=path==="fast"?fastDays():null,all=days?fastItems(days):ordered(),next=nextAction(all);
@@ -886,35 +900,23 @@ async function drawSchool(v){
  const xp=xpTotal(),lv=level(xp),st=streakInfo();
  const doneN=all.filter(isDone).length,pc=total?Math.round(doneN/total*100):0;
  const date=new Date(Date.now()+TZ).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
- v.innerHTML=`<div class="wrap v2" style="padding:28px 20px 56px">
-  ${profile.is_admin?`<div class="beta">Обновление программы заменяет тексты и задания по существующим ID, сохраняя видео, файлы и записи прогресса. Новые уроки добавляются; старые записи не удаляются.</div><button class="btn sm" id="v2sync" style="margin:0 0 18px">Обновить программу в базе</button>`:""}
-  <div class="hi"><h2>${greet()}, ${esc(profile.name||"друг")}</h2><span class="small" style="font-size:17px">${esc(date[0].toUpperCase()+date.slice(1))}</span></div>
-  ${pathChoiceHtml(path)}
-  <div class="dash">
-   <div class="cont card wt-resume">
-    ${next?`<div class="ctext"><div class="small"><span style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Следующий шаг"}</span> · Модуль ${V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(nm)+1}</div>
-     <h3>${esc(next.title)}</h3><p class="lead">${esc(nm.title)} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p>
-     <div style="margin-top:auto">${itemPill(next)}<a class="go" style="margin-top:14px" href="#s-${esc(next.id)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a></div></div>
-     <a class="prev wt-next-card" href="#s-${esc(next.id)}" aria-label="Открыть ${esc(next.title)}"><div class="wt-next-icon" aria-hidden="true">${next.kind==="homework"?"✓":lessonVideo(next)?"▶":"≡"}</div><div><div class="small" style="color:#e8dcff">${next.kind==="homework"?"Практика":"Урок "+lnum(next)}</div><b>+${Number(next.xp)||0} XP</b></div></a>`
-    :`<div class="ctext"><h3>${missing?"Часть программы ещё не опубликована":all.length?(days?"Маршрут пройден!":"Курс пройден!"):"Программа пока пуста"}</h3><p class="lead">${missing?"Недостающие уроки появятся после обновления программы администратором.":all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся здесь после публикации."}</p>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}</div>`}
+ v.innerHTML=`<div class="wrap v2 wt-home" style="padding:28px 20px 56px">
+  <div class="hi"><div><h2>${greet()}, ${esc(profile.name||"друг")}</h2><p class="small">Твоё обучение · ${path==="fast"?"Быстрый старт":"Полная программа"}</p></div><span class="small">${esc(date[0].toUpperCase()+date.slice(1))}</span></div>
+  <div class="home-overview">
+   <div class="card home-resume">
+   ${next?`<div><div class="small" style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Продолжить обучение"}</div><h3>${esc(next.title)}</h3><p class="lead">${esc(nm?.title||"")} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p></div><div class="row"><a class="go" style="flex:1" href="#s-${esc(next.id)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a><span class="small">+${Number(next.xp)||0} XP</span></div>`:`<div><h3>${missing?"Часть программы ещё не опубликована":all.length?(days?"Маршрут пройден!":"Курс пройден!"):"Программа пока пуста"}</h3><p class="lead">${missing?"Недостающие уроки появятся после обновления программы.":all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся после публикации."}</p></div>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}`}
    </div>
-   <div class="rcol">
-    <div class="card st"><div class="row"><div class="row" style="gap:12px;justify-content:flex-start"><span class="fl ${st.count?"on":""}">${FLAME}</span><b>${st.count?`Стрик ${st.count} ${plural(st.count,"день","дня","дней")}`:"Стрик пока пустой"}</b></div></div>
-     <div class="wk">${st.week.map(d=>`<div class="${d.on?"on":""} ${d.today?"td":""}">${FLAME}<span>${esc(d.lbl)}</span></div>`).join("")}</div>
-     <p class="small" style="margin:10px 0 0">${st.todayDone?"Сегодня уже засчитано. Так держать.":"Пройди урок сегодня, чтобы стрик не сгорел."}</p></div>
-    <div class="card"><div class="small">Уровень ${lv.n}</div><b style="font:700 22px 'Inter Tight'">${lv.name}</b>
-     <div class="bar"><i style="width:${lv.to?Math.round((xp-lv.from)/(lv.to-lv.from)*100):100}%;background:var(--dusk)"></i></div>
-     <div class="row small"><span><b style="color:var(--ink)">${xp.toLocaleString("ru-RU")}</b>${lv.to?" / "+lv.to.toLocaleString("ru-RU"):""} XP</span><span>${lv.to?`Ещё ${(lv.to-xp).toLocaleString("ru-RU")} до «${lv.next}»`:"Максимальный уровень"}</span></div></div>
-    <div class="card"><div class="row"><b>Мой прогресс</b><span class="small">${doneN} из ${total}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${pc}% выбранного маршрута</div></div>
-   </div>
+   <div class="card home-progress"><div><div class="small">Прогресс маршрута</div><div class="big" style="margin-top:8px">${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div><div class="row small"><span>${doneN} из ${total} материалов</span><span>Уровень ${lv.n}</span></div></div><div><div class="row"><b>${st.count?st.count+" "+plural(st.count,"день","дня","дней")+" подряд":"Начни серию занятий"}</b><span class="small">${xp.toLocaleString("ru-RU")} XP</span></div><div class="wk" style="margin-top:8px">${st.week.map(d=>`<div class="${d.on?"on":""} ${d.today?"td":""}">${FLAME}<span>${esc(d.lbl)}</span></div>`).join("")}</div></div></div>
   </div>
+  ${pathChoiceHtml(path)}
   <div class="wt-metrics">
    <div class="card"><span class="small">Уроки пройдены</span><strong>${lessonItems.filter(isDone).length}<small> / ${lessonItems.length}</small></strong></div>
    <div class="card"><span class="small">Домашки приняты</span><strong>${homeworks.filter(isDone).length}<small> / ${homeworks.length}</small></strong></div>
    <div class="card"><span class="small">На проверке</span><strong>${wait.length}</strong>${wait.length?`<a href="#s-${esc(wait[0].id)}" class="small">Открыть работу →</a>`:""}</div>
    <div class="card"><span class="small">На доработку</span><strong>${redo.length}</strong>${redo.length?`<a href="#s-${esc(redo[0].id)}" class="small">Исправить →</a>`:""}</div>
   </div>
-  <div class="wt-dash-links"><a class="card" href="#projects"><b>Проекты портфолио →</b><span class="small">Пять учебных заказов, брифы и критерии приёмки</span></a><a class="card" href="#me"><b>Мой кабинет →</b><span class="small">Активность, достижения и история работ</span></a></div>
+  <div class="wt-dash-links"><a class="card" href="#projects"><b>Проекты портфолио →</b><span class="small">Брифы, практика и критерии приёмки</span></a><a class="card" href="#money"><b>Заработок →</b><span class="small">Заказы и финансовая цель</span></a><a class="card" href="#me"><b>Мой кабинет →</b><span class="small">Активность, достижения и история работ</span></a></div>
+  ${profile.is_admin?`<details class="home-admin"><summary>Управление программой</summary><p class="small">Редактор доступен внутри каждого урока. Синхронизация обновляет материалы, сохраняя ID, вложения и записи прогресса.</p><button class="btn sm" id="v2sync" style="margin:0 0 16px">Обновить программу в базе</button></details>`:""}
   ${days?fastAgenda(days):`  <div class="row" style="margin-top:44px"><div><h2 style="font-size:32px">Карта обучения</h2><p class="small" style="margin:8px 0 0">${V2.mods.length} модулей · ${lessonItems.length} уроков · ${homeworks.length} домашних заданий</p></div><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
   ${mapView==="map"?mapHtml():`<div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=nextAction(its)||its[0];
    return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
@@ -1074,8 +1076,8 @@ function drawPane(it){
   let t;const fld=p.querySelector("#note"),nst=p.querySelector("#nst");fld.addEventListener("input",()=>{clearTimeout(t);nst.textContent="…";const body=fld.value;t=setTimeout(async()=>{const {error}=await sb.from("notes").upsert({user_id:me.id,item_id:it.id,body,updated_at:new Date().toISOString()});nst.textContent=error?"Не сохранилось":"Сохранено"},700)});
  });
 }
-function hwHtml(s,adminView){
- const st=STATUS[s.status]||STATUS.sent;const cs=V2.hwc.filter(c=>c.submission_id===s.id);
+function hwHtml(s,adminView,commentList=V2.hwc){
+ const st=STATUS[s.status]||STATUS.sent;const cs=commentList.filter(c=>c.submission_id===s.id);
  return `<div class="sub" data-hsid="${esc(s.id)}"><div class="row"><span class="pill ${st[1]}">${st[0]}</span><span class="small">${fdate(s.created_at)}</span></div>
   ${galHtml(s)}
   ${s.url?`<div style="margin-top:8px;overflow-wrap:anywhere">${link(s.url)}</div>`:""}${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:""}
@@ -1098,7 +1100,7 @@ function itemEditor(it){
 
 /* ---------- v2 events ---------- */
 view.addEventListener("click",async e=>{
- if(!(route==="school"||route==="item"||route==="review"))return;
+ if(!(route==="school"||route==="item"||route==="review"||route==="student"))return;
  const tb=e.target.closest("[data-tab]");if(tb){v2tab=tb.dataset.tab;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b===tb));const it=curItem();if(it)drawPane(it);return}
  const a=e.target.closest("[data-v2]");const it=curItem();
  if(a){const k=a.dataset.v2;
@@ -1132,7 +1134,7 @@ view.addEventListener("change",async e=>{
  const {error}=await sb.from("items").update({files}).eq("id",it.id);st.textContent="";if(error){toast("Не сохранилось");return}it.files=files;toast("Файлы загружены");redraw();
 });
 view.addEventListener("submit",async e=>{
- if(!(route==="school"||route==="item"||route==="review"))return;
+ if(!(route==="school"||route==="item"||route==="review"||route==="student"))return;
  const f=e.target;const it=curItem();const btn=f.querySelector("button");
  if(f.id==="ief"&&it){e.preventDefault();const list=n=>[...f.querySelectorAll(`[data-list="${n}"] .edrow`)].map(r=>[r.querySelector('[data-p="a"]').value.trim(),r.querySelector('[data-p="b"]').value.trim()]).filter(x=>x[0]||x[1]);
   const row={title:f.title.value.trim(),kind:f.kind.value,video:f.video.value.trim(),duration:f.duration.value.trim(),xp:Math.max(0,Math.round(+f.xp.value||0)),body:f.body.value,quiz:list("quiz"),task:list("task"),updated_at:new Date().toISOString()};
