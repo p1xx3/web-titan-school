@@ -14,7 +14,7 @@ for(const m of curriculum)for(const [i,it] of m.items.entries()){assert.equal(it
 const elements=new Map();
 const el=id=>{if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",isConnected:true,addEventListener(){},remove(){},querySelectorAll(){return[]},classList:{toggle(){},add(){},remove(){}}});return elements.get(id)};
 const env={console,URL,Date,JSON,Math,Promise,setTimeout:()=>0,clearTimeout(){},matchMedia:()=>({matches:true}),requestAnimationFrame(){},location:{hash:"#school"},localStorage:{getItem:k=>k==="wt-map"?"list":null,setItem(){}},document:{getElementById:el,addEventListener(){},querySelectorAll:()=>[],createElement:()=>el("new"),body:{appendChild(){}}},fetch:async path=>({ok:true,json:async()=>path.includes("portfolio")?portfolio:curriculum}),supabase:{createClient:()=>({auth:{onAuthStateChange(){}}})},DOMPurify:{sanitize:(s,{ALLOWED_TAGS})=>{assert.ok(ALLOWED_TAGS.includes("h3"));assert.ok(ALLOWED_TAGS.includes("section"));return s}}};
-env.window=env;env.addEventListener=()=>{};env.setInterval=()=>0;
+env.window=env;env.scrollTo=()=>{};env.addEventListener=()=>{};env.setInterval=()=>0;
 const ctx=vm.createContext(env);
 const app=source.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 assert.ok(app.endsWith("\n}\n")||app.includes("start();\n}"));
@@ -22,7 +22,7 @@ const injected=app.replace(/start\(\);\s*}\s*$/, `
 globalThis.test={
  init(mods,items){me={id:"test",email:"test@example.invalid"};profile={id:"test",name:"Тест",goal:100000,created_at:"2025-01-01",is_admin:false};Object.assign(V2,{mods,items,done:{},subs:[],hwc:[],loaded:true});},
  V2,nextAction,isDone,isPassed,curriculumPlan,moduleProgress,itemState,lessonVideo,videosHtml,studyPath,setStudyPath,fastDays,fastItems,dayComplete,
- route(r){route=r}, drawSchool,drawProjects,drawItem,drawMe,drawTabs,studentProgress, setAdmin(){profile.is_admin=true}, setAll(a){all=a},
+ route(r){route=r}, go, drawSchool,drawProjects,drawItem,drawMe,drawTabs,studentProgress, setAdmin(){profile.is_admin=true}, setAll(a){all=a},
  setItem(id){location.hash="#s-"+id;route="item"}, setTab(t){v2tab=t},getTab(){return v2tab}
 };}
 `);
@@ -69,13 +69,23 @@ const t=ctx.test,M=curriculum.map(({items,...m})=>m);
  assert.ok(!fast.some(x=>x.title.includes("WooCommerce")));
  assert.ok(t.isDone(first));
  t.route("school");await t.drawSchool(el("view"));
+ assert.match(el("view").innerHTML,/href="#fast"/);
+ assert.match(el("view").innerHTML,/href="#deep"/);
+ assert.doesNotMatch(el("view").innerHTML,/План на 14 дней|Карта обучения/);
+ // Follow the route link via the real hash router, independent of stored path.
+ t.setStudyPath("deep");env.location.hash="#fast";await t.go();
+ assert.equal(t.studyPath(),"fast");
  assert.match(el("view").innerHTML,/План на 14 дней/);
  assert.equal((el("view").innerHTML.match(/class="card wt-fast-day"/g)||[]).length,14);
  assert.ok(!el("view").innerHTML.includes("Карта обучения"));
  const boundary=days[0].entries.at(-1).item,after=days[1].entries[0].item;
- t.setItem(boundary.id);await t.drawItem(el("view"),"s-"+boundary.id);
+ t.setStudyPath("deep");env.location.hash="#f-"+boundary.id;await t.go();
+ assert.equal(t.studyPath(),"fast");
  assert.match(el("view").innerHTML,/План дня 1/);
- assert.ok(el("view").innerHTML.includes('href="#s-'+after.id+'">Далее'));
+ assert.ok(el("view").innerHTML.includes('href="#f-'+after.id+'">Далее'));
+ assert.match(el("view").innerHTML,/href="#fast"/);
+ env.location.hash="#f-"+items.find(x=>!fast.some(f=>f.id===x.id)).id;await t.go();
+ assert.match(el("view").innerHTML,/не входит в быстрый старт/);
  // Older databases resolve by module/title; unposted lessons do not count as done.
  t.V2.mods=oldMods;t.V2.items=old;
  assert.equal(t.fastItems(t.fastDays()).length,61);
@@ -83,8 +93,15 @@ const t=ctx.test,M=curriculum.map(({items,...m})=>m);
  assert.equal(t.fastItems(t.fastDays()).length,60);
  assert.equal(t.dayComplete(t.fastDays()[0]),false);
  t.V2.mods=M;t.V2.items=items;t.setStudyPath("deep");
- t.route("school");await t.drawSchool(el("view"));
+ env.location.hash="#deep";await t.go();
+ assert.equal(t.studyPath(),"deep");
  assert.match(el("view").innerHTML,/Карта обучения/);
+ assert.doesNotMatch(el("view").innerHTML,/План на 14 дней/);
+ env.location.hash="#d-"+first.id;await t.go();
+ assert.match(el("view").innerHTML,/Программа модуля/);
+ assert.match(el("view").innerHTML,/href="#deep"/);
+ env.location.hash="#fast";await t.go();
+ assert.match(el("view").innerHTML,/План на 14 дней/);
  assert.ok(t.isDone(first));
  t.route("projects");await t.drawProjects(el("view"));assert.equal((el("view").innerHTML.match(/class="card wt-project"/g)||[]).length,5);assert.match(el("view").innerHTML,/75\/100/);for(const p of portfolio.projects)assert.ok(el("view").innerHTML.includes("#s-"+p.assignment_id));
  t.route("me");await t.drawMe(el("view"));assert.match(el("view").innerHTML,/Тест/);assert.match(el("view").innerHTML,/Настройки/);
