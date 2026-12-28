@@ -1,5 +1,8 @@
 begin;
-create or replace function public.wt_ranking()
+create schema if not exists wt_rank_private;
+revoke all on schema wt_rank_private from public,anon;
+grant usage on schema wt_rank_private to authenticated;
+create or replace function wt_rank_private.scores()
 returns jsonb language sql stable security definer set search_path = ''
 as $$
 with credits as (
@@ -18,7 +21,7 @@ with credits as (
  from public.profiles p
  cross join (select date_trunc('week',now() at time zone 'Asia/Krasnoyarsk') at time zone 'Asia/Krasnoyarsk' as start_at) w
  left join credits c on c.user_id=p.id
- where not coalesce(p.is_admin,false) and exists(select 1 from public.profiles viewer where viewer.id=auth.uid())
+ where not coalesce(p.is_admin,false) and exists(select 1 from public.profiles viewer where viewer.id=auth.uid() and coalesce(auth.jwt()->>'is_anonymous','false')='false')
  group by p.id
 )
 select coalesce(jsonb_agg(jsonb_build_object(
@@ -26,7 +29,13 @@ select coalesce(jsonb_agg(jsonb_build_object(
  'mine',id=auth.uid(),'xp',xp,'week_xp',week_xp,'tasks',tasks,'week_tasks',week_tasks
 )), '[]'::jsonb) from totals;
 $$;
+revoke all on function wt_rank_private.scores() from public,anon;
+grant execute on function wt_rank_private.scores() to authenticated;
+create or replace function public.wt_ranking()
+returns jsonb language sql stable security invoker set search_path = ''
+as $$ select wt_rank_private.scores() $$;
 revoke all on function public.wt_ranking() from public,anon;
 grant execute on function public.wt_ranking() to authenticated;
 notify pgrst,'reload schema';
+
 commit;
