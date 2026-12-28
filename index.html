@@ -360,6 +360,8 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 .wt-dash-links{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wt-dash-links a{display:grid;gap:4px;text-decoration:none;color:var(--ink);padding:18px}.wt-dash-links a:hover{border-color:var(--rose)}
 .wt-project-progress{margin-top:24px}.wt-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;align-items:start}.wt-project{display:flex;flex-direction:column;gap:12px}.wt-project h3{font-size:clamp(23px,3vw,32px);line-height:1.15;overflow-wrap:anywhere}.wt-project p{margin:0}.wt-project-brief{border-top:1px solid var(--line);padding-top:12px}.wt-project-brief summary{cursor:pointer;color:var(--rose);font-weight:600}.wt-brief-content{padding-top:10px;overflow-wrap:anywhere}.wt-brief-content h4{margin:18px 0 7px;font-size:18px}.wt-brief-content ul{padding-left:20px;color:var(--mute);margin:0 0 14px}.wt-brief-content li{margin:5px 0}.wt-project>.btn{align-self:flex-start}
 @media(max-width:700px){.wt-project-grid{grid-template-columns:1fr}}
+.wt-path-choice{margin-top:24px}.wt-path-choice h3{font-size:24px}.wt-path-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.wt-path-option{display:grid;text-align:left;gap:7px;align-content:start;border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);padding:20px;min-height:180px}.wt-path-option:hover{border-color:var(--dusk)}.wt-path-option.chosen{border-color:var(--rose);background:linear-gradient(135deg,#402939,var(--bg2));box-shadow:inset 0 0 0 1px var(--rose)}.wt-path-option strong{font:700 clamp(22px,3vw,30px)/1.15 "Inter Tight",Inter,system-ui}.wt-path-option>span:not(.small):not(.wt-path-action){color:var(--mute);font-size:14px}.wt-path-action{color:var(--rose);font-weight:600;margin-top:6px}.wt-fast-agenda{margin-top:42px;display:grid;gap:12px}.wt-fast-agenda>.row p{margin:8px 0 0}.wt-fast-day{padding:0 18px}.wt-fast-day summary{display:flex;align-items:center;gap:12px;list-style:none;padding:17px 0}.wt-fast-day summary::-webkit-details-marker{display:none}.wt-fast-day summary:after{content:"＋";color:var(--mute)}.wt-fast-day[open] summary:after{content:"−"}.wt-day-no{display:grid;place-items:center;flex:none;width:36px;height:36px;background:var(--bg3);border-radius:12px;color:var(--rose);font-weight:700}.wt-day-name{flex:1;display:grid;gap:4px;line-height:1.35}.wt-day-name small{font-size:13px;font-weight:400;color:var(--mute)}.wt-day-count{white-space:nowrap;flex:none}.wt-fast-day ol{margin:0;padding:0 0 12px;list-style:none}.wt-fast-day li{border-top:1px solid var(--line)}.wt-fast-day li a,.wt-unavailable{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;text-decoration:none;color:var(--ink)}.wt-fast-day li a:hover{color:var(--rose)}.wt-fast-day li .pill{flex:none}.wt-unavailable{color:var(--mute)}.wt-fast-finish{margin-top:6px}.wt-fast-finish h3{font-size:24px}
+@media(max-width:700px){.wt-path-options{grid-template-columns:1fr}.wt-path-option{min-height:0;padding:17px}.wt-fast-day{padding:0 12px}.wt-fast-day li a,.wt-unavailable{align-items:flex-start;flex-wrap:wrap}.wt-fast-day summary{gap:8px}.wt-day-no{width:30px;height:30px}}
 .wt-lesson .lay{gap:26px}.wt-lesson-head{padding:20px 0 12px}.wt-lesson-head h2{margin-top:13px;font-size:clamp(31px,4vw,47px);font-weight:700;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere}.wt-hint{margin:14px 0 0;border-left:3px solid var(--warn);padding:10px 12px;background:var(--bg3);border-radius:0 10px 10px 0;color:var(--mute)}
 .wt-lesson-tabs{margin:8px 0 12px;display:flex;width:100%;overflow-x:auto}.wt-lesson-tabs button{flex:1;white-space:nowrap;padding:0 12px}.wt-lesson #v2pane{padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}.wt-lesson #v2pane .kon{font-size:clamp(16px,1.35vw,18px);line-height:1.8;max-width:76ch}
 .kon h2,.kon h3,.kon h4,.kon h5{font-size:clamp(19px,2.4vw,25px);font-weight:700;line-height:1.25;margin:26px 0 12px;color:var(--ink);letter-spacing:-.01em}.kon h4,.kon h5{font-size:19px}.kon>:first-child{margin-top:0}.kon p,.kon li{line-height:1.75}.kon section{padding:0;border:0;margin:20px 0}.kon .rubric,.kon .portfolio-track{background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}.kon .rubric>:first-child,.kon .portfolio-track>:first-child{margin-top:0}.kon table{display:block;max-width:100%;overflow-x:auto}.kon a{overflow-wrap:anywhere}
@@ -832,27 +834,69 @@ async function v2sync(){
  }catch(e){console.error(e);toast("Ошибка синхронизации: "+(e.message||"проверь права доступа и структуру базы"))}
  finally{const b=$("v2sync");if(b){b.disabled=false;b.textContent="Обновить программу в базе"}}
 }
+const FAST_DAYS=[{"title":"Подготовка","goal":"Настрой рабочее место и опубликуй первую тестовую страницу.","refs":[{"id":"f49d732e-fd9f-4db1-92c1-7637a2ead267","mod":"Вводный модуль","title":"Как проходить курс"},{"id":"9902eb45-e43c-460c-894d-047dac4ba629","mod":"Вводный модуль","title":"Кто такой веб-дизайнер на Tilda"},{"id":"89c8d915-13b6-4240-884a-1f2bde25f937","mod":"Вводный модуль","title":"Что нужно для старта"},{"id":"c552a3bd-30cc-45b1-8f22-e1bcdc55b78f","mod":"Вводный модуль","title":"Домашка: аккаунт и первый проект"}]},{"title":"Основы Tilda","goal":"Собери каркас лендинга из стандартных блоков.","refs":[{"id":"bf3d02b1-a2e4-40a6-bb11-e9f03b93d4fb","mod":"Основы Tilda","title":"Как устроена Тильда"},{"id":"aae6d441-a37b-4878-b3f6-5b90c7caa641","mod":"Основы Tilda","title":"Как добавить блок"},{"id":"c3aef28a-6058-48f7-9b01-3f9dd65cb9fa","mod":"Основы Tilda","title":"Контент и Настройки"},{"id":"b67d0846-a6c4-4e47-bd62-8f5d60432916","mod":"Основы Tilda","title":"Публикация"}]},{"title":"Тексты и фото","goal":"Подготовь материалы для сайта кофейни.","refs":[{"id":"3095c1a2-ed88-45af-b26c-f0c7718e8ac7","mod":"Нейросети в работе","title":"Тексты для сайта с нейросетью"},{"id":"713dd401-e92f-4c0e-b263-3ca3cbc37e26","mod":"Нейросети в работе","title":"Картинки и фото"},{"id":"04b74bde-ef95-4169-8fb8-9b278d0f49dd","mod":"Основы Tilda","title":"Где брать фото и тексты"},{"id":"4e5cfbe3-2bb6-49d1-8df1-7092f14d57bc","mod":"Нейросети в работе","title":"Домашка: тексты для лендинга кофейни"}]},{"title":"Дизайн","goal":"Собери единый стиль, проверь сетку и отступы.","refs":[{"id":"c92adf46-d0eb-4d0c-8016-ebe7ab30dc27","mod":"Дизайн: шрифты, цвета, сетка","title":"Шрифт"},{"id":"84a54230-43e7-4c85-8b04-968d15f18efc","mod":"Дизайн: шрифты, цвета, сетка","title":"Цвет"},{"id":"59ce2166-eca6-4583-a39d-0a589dfc9e09","mod":"Дизайн: шрифты, цвета, сетка","title":"Сетка"},{"id":"1f573971-aa85-4898-81c0-e17e10808e6c","mod":"Дизайн: шрифты, цвета, сетка","title":"Отступы"},{"id":"4128c19e-9a39-4dc8-a7c7-79e4407915cd","mod":"Дизайн: шрифты, цвета, сетка","title":"Иерархия и кнопки"}]},{"title":"Первый проект","goal":"Опубликуй Elefante Coffee и оформи первый кейс.","refs":[{"id":"26712a5c-01a6-4ae7-9efa-fa89f84b6fb9","mod":"Основы Tilda","title":"Домашка: Лендинг кофейни"},{"id":"90117f58-634e-4b12-a7f4-3c16c9158696","mod":"Дизайн: шрифты, цвета, сетка","title":"Референсы"},{"id":"cc58ce72-54a6-4b15-93b8-5d91df7971d1","mod":"Дизайн: шрифты, цвета, сетка","title":"Домашка: Кофейня 2.0 по референсу"}]},{"title":"Zero Block","goal":"Собери авторский первый экран Studio Form.","refs":[{"id":"b09e2c20-ef4c-4123-862d-a06e49b2229a","mod":"Zero Block","title":"Что такое Zero Block"},{"id":"b11b078c-8f0b-4fda-b6ef-bdfa169fbd81","mod":"Zero Block","title":"Артборд"},{"id":"00ff5bc5-028a-430e-9493-8acc75e3f92f","mod":"Zero Block","title":"Элементы"},{"id":"6e40badd-a540-4930-9303-9c2ed2774fe6","mod":"Zero Block","title":"Контейнер Grid или Window"},{"id":"22eb0b97-e129-4c8b-bf54-c6f2716d199c","mod":"Zero Block","title":"Домашка: Первый экран «Студии»"}]},{"title":"Адаптация","goal":"Проверь макет на телефонах и планшетах.","refs":[{"id":"55fed1a5-0474-430d-a225-3bd62a969bbf","mod":"Адаптив","title":"Брейкпоинты"},{"id":"80d36ad3-bd95-450a-85e0-1e4b5841e8d5","mod":"Адаптив","title":"Что делать на маленьких экранах"},{"id":"1b1c80a8-63a1-41d3-91df-4072490b78f8","mod":"Адаптив","title":"Типичные косяки"},{"id":"8c8e0d08-57b5-450f-add4-d23941aa7535","mod":"Адаптив","title":"Как проверять"},{"id":"0cbf0245-285b-424d-8312-179aa7b356c4","mod":"Адаптив","title":"Домашка: Адаптив «Студии»"}]},{"title":"Формы и заявки","goal":"Научись подключать и проверять заявки.","refs":[{"id":"4e00b1db-bc1c-4441-8e82-1c4374708399","mod":"Формы, заявки и анимация","title":"Форма"},{"id":"a8f987ac-8f2c-4cf1-b75d-3bb3d779b2eb","mod":"Формы, заявки и анимация","title":"Куда приходят заявки"},{"id":"7384ad85-094d-43dd-9aa4-84f2a55a842c","mod":"Формы, заявки и анимация","title":"Якоря"},{"id":"274ceeb0-4ce4-4546-a13f-fcdb2337de0d","mod":"Формы, заявки и анимация","title":"Тестовая заявка"}]},{"title":"Второй проект","goal":"Заверши Studio Form и оформи второй кейс. Если не успеваешь, продолжай на следующий день.","refs":[{"id":"f3fdf60b-7dd0-5974-949a-1c33938e2453","mod":"Адаптив","title":"Босс: полноценный сайт Studio Form на Zero Block"}]},{"title":"Общение с клиентом","goal":"Уточни задачу, подготовь бриф и согласуй границы работы.","refs":[{"id":"2bd2599f-3542-4720-9876-090d77bc07e7","mod":"Работа с заказчиком и ведение проекта","title":"Общение с заказчиком"},{"id":"09ba725f-02d9-4f12-8e80-3ac461070d4c","mod":"Работа с заказчиком и ведение проекта","title":"Бриф и ТЗ"},{"id":"48f6c11c-1406-47e1-835b-e8f76628a0b5","mod":"Работа с заказчиком и ведение проекта","title":"Сроки, предоплата и правки"},{"id":"02787251-6b54-412b-8c28-4a98acf22bcf","mod":"Работа с заказчиком и ведение проекта","title":"Домашка: свой бриф"}]},{"title":"Цена и сдача","goal":"Рассчитай стоимость, обозначь правки и подготовь передачу сайта.","refs":[{"id":"b7100001-1111-4111-8111-111111111111","mod":"Работа с заказчиком и ведение проекта","title":"Оценка проекта и расчёт стоимости"},{"id":"b7100002-2222-4222-8222-222222222222","mod":"Работа с заказчиком и ведение проекта","title":"Границы проекта и дополнительные правки"},{"id":"b7100003-3333-4333-8333-333333333333","mod":"Работа с заказчиком и ведение проекта","title":"Приёмка, передача и поддержка сайта"}]},{"title":"Профиль фрилансера","goal":"Выбери площадку, оформи профиль и добавь два учебных кейса.","refs":[{"id":"28558b9c-72d8-48fd-9630-9f3605ed607b","mod":"Поиск клиентов и старт на фрилансе","title":"Где искать заказы и почему стартуем с Kwork"},{"id":"185e6814-c2a9-4dbe-8467-befeed6387fb","mod":"Поиск клиентов и старт на фрилансе","title":"Kwork изнутри: регистрация, рубрики, отклики"},{"id":"3c6505b8-8c8f-4fdf-9ba0-9d5491f0408b","mod":"Поиск клиентов и старт на фрилансе","title":"Что нельзя делать на Kwork"},{"id":"f1af0c35-355f-48b2-86ee-31a65ccb7136","mod":"Поиск клиентов и старт на фрилансе","title":"Продающий профиль на Kwork"},{"id":"95cae665-2cf5-4b34-b602-5a901f69a9cf","mod":"Поиск клиентов и старт на фрилансе","title":"Домашка: оформи профиль на Kwork"}]},{"title":"Первые отклики","goal":"Подготовь персональные отклики и потренируй продажу.","refs":[{"id":"48639ca2-e959-432a-a231-b4b8e19685d0","mod":"Поиск клиентов и старт на фрилансе","title":"7 этапов продажи"},{"id":"7362b4cc-1bff-46f0-b09b-b950e00ec146","mod":"Поиск клиентов и старт на фрилансе","title":"Как написать продающий отклик"},{"id":"73486337-9f2b-41f9-9527-84bf4387ead4","mod":"Поиск клиентов и старт на фрилансе","title":"Мастер-класс по откликам #1: формула из 4 блоков"},{"id":"e013cf58-3f55-40d6-bf8a-c9e9d1edfadb","mod":"Поиск клиентов и старт на фрилансе","title":"Домашка: 3 демо-отклика"}]},{"title":"Выход к клиентам","goal":"Начни поиск заказов. Отправь первые персональные предложения и фиксируй ответы; продолжай практику рассылок в течение недели.","refs":[{"id":"8e3b396f-bbff-443e-8a2d-933c0c06822e","mod":"Поиск клиентов и старт на фрилансе","title":"Холодные рассылки: где искать клиентов"},{"id":"aa9fa7d5-401d-42ab-8375-e3a15135da36","mod":"Поиск клиентов и старт на фрилансе","title":"Холодные рассылки: как писать и что отвечать"},{"id":"99e9601c-db63-4383-9df1-a219ad7de24a","mod":"Поиск клиентов и старт на фрилансе","title":"Холодные рассылки: система, таблица и план на день"},{"id":"ae6cc1d6-b047-492d-8942-6600406dbc97","mod":"Поиск клиентов и старт на фрилансе","title":"Домашка: первая неделя рассылок"}]}];
+
+const pathMemory={};
+function studyPath(){
+ const key="wt-study-path-"+me.id;
+ if(pathMemory[key])return pathMemory[key];
+ try{const saved=localStorage.getItem(key);if(saved==="fast"||saved==="deep")return saved}catch(e){}
+ return "deep";
+}
+function setStudyPath(value){
+ if(value!=="fast"&&value!=="deep")return;
+ const key="wt-study-path-"+me.id;pathMemory[key]=value;
+ try{localStorage.setItem(key,value)}catch(e){}
+}
+function fastDays(){
+ const match=r=>{
+  const exact=V2.items.find(x=>x.id===r.id);if(exact)return exact;
+  const m=V2.mods.find(x=>x.title===r.mod||(r.mod==="Поиск клиентов и старт на фрилансе"&&x.title==="Старт на фрилансе"));
+  const found=m?V2.items.filter(x=>x.module_id===m.id&&x.title===r.title):[];
+  return found.length===1?found[0]:null;
+ };
+ return FAST_DAYS.map((d,i)=>({...d,n:i+1,entries:d.refs.map(r=>({ref:r,item:match(r)}))}));
+}
+const fastItems=days=>days.flatMap(d=>d.entries.map(e=>e.item).filter(Boolean));
+const dayComplete=d=>d.entries.every(e=>e.item&&isDone(e.item));
+function pathChoiceHtml(path){
+ return `<div class="wt-path-choice"><div class="row"><h3>Твой маршрут обучения</h3><span class="small">Можно переключиться в любой момент</span></div>
+ <div class="wt-path-options">
+  <button type="button" class="wt-path-option ${path==="deep"?"chosen":""}" data-path="deep" aria-pressed="${path==="deep"}"><span class="small">Подробный маршрут</span><strong>Углублённая Tilda</strong><span>Все уроки Tilda, дизайн, Zero Block, адаптив, формы. Затем — остальные модули школы.</span><span class="wt-path-action">${path==="deep"?"✓ Выбрано":"Выбрать маршрут →"}</span></button>
+  <button type="button" class="wt-path-option ${path==="fast"?"chosen":""}" data-path="fast" aria-pressed="${path==="fast"}"><span class="small">14 дней до начала поиска заказов</span><strong>Быстрый старт</strong><span>Самое необходимое, два сайта, профиль, отклики и переговоры. Без HTML и WordPress на старте.</span><span class="wt-path-action">${path==="fast"?"✓ Выбрано":"Выбрать маршрут →"}</span></button>
+ </div></div>`;
+}
+function fastAgenda(days){
+ const current=days.find(d=>!dayComplete(d));
+ return `<div class="wt-fast-agenda"><div class="row"><div><h2 style="font-size:32px">План на 14 дней</h2><p class="small">Темп ориентировочный. Практика, проверка и поиск клиента могут занять больше времени.</p></div><b>${days.filter(dayComplete).length} / ${days.length} дней завершено</b></div>
+ ${days.map(d=>{const done=d.entries.filter(e=>e.item&&isDone(e.item)).length;return `<details class="card wt-fast-day" ${current===d?"open":""}><summary><span class="wt-day-no">${d.n}</span><span class="wt-day-name"><b>${esc(d.title)}</b><small>${esc(d.goal)}</small></span><span class="small wt-day-count">${done}/${d.entries.length}</span></summary><ol>${d.entries.map(({ref,item})=>`<li>${item?`<a href="#s-${esc(item.id)}"><span>${esc(item.title)}</span>${itemPill(item)}</a>`:`<span class="wt-unavailable">${esc(ref.title)} <span class="small">После обновления программы</span></span>`}</li>`).join("")}</ol></details>`}).join("")}
+ <div class="card wt-fast-finish"><h3>Следующий шаг — реальные клиенты</h3><p class="small">После начала откликов продолжай поиск, фиксируй ответы и сделки. Первый заказ не гарантирован.</p><div class="row" style="justify-content:flex-start"><a class="btn sm" href="#money">Трекер заказов →</a><a class="btn ghost sm" href="#projects">Портфолио</a></div></div></div>`;
+}
+
 async function drawSchool(v){
  v.innerHTML=`<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю новую школу…</p></div>`;
  await v2load();
  if(route!=="school")return;
- const all=ordered(),next=nextAction(all);
+ const path=studyPath(),days=path==="fast"?fastDays():null,all=days?fastItems(days):ordered(),next=nextAction(all);
+ const missing=days?days.reduce((n,d)=>n+d.entries.filter(e=>!e.item).length,0):0;
+ const total=all.length+missing;
  const homeworks=all.filter(x=>x.kind==="homework"),lessonItems=all.filter(x=>x.kind==="lesson");
  const wait=homeworks.filter(x=>hwState(x)==="sent"),redo=homeworks.filter(x=>hwState(x)==="redo");
  const nm=next?V2.mods.find(m=>m.id===next.module_id):null;
  const xp=xpTotal(),lv=level(xp),st=streakInfo();
- const doneN=all.filter(isDone).length,pc=all.length?Math.round(doneN/all.length*100):0;
+ const doneN=all.filter(isDone).length,pc=total?Math.round(doneN/total*100):0;
  const date=new Date(Date.now()+TZ).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
  v.innerHTML=`<div class="wrap v2" style="padding:28px 20px 56px">
   ${profile.is_admin?`<div class="beta">Обновление программы заменяет тексты и задания по существующим ID, сохраняя видео, файлы и записи прогресса. Новые уроки добавляются; старые записи не удаляются.</div><button class="btn sm" id="v2sync" style="margin:0 0 18px">Обновить программу в базе</button>`:""}
   <div class="hi"><h2>${greet()}, ${esc(profile.name||"друг")}</h2><span class="small" style="font-size:17px">${esc(date[0].toUpperCase()+date.slice(1))}</span></div>
+  ${pathChoiceHtml(path)}
   <div class="dash">
    <div class="cont card wt-resume">
     ${next?`<div class="ctext"><div class="small"><span style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Следующий шаг"}</span> · Модуль ${V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(nm)+1}</div>
      <h3>${esc(next.title)}</h3><p class="lead">${esc(nm.title)} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p>
      <div style="margin-top:auto">${itemPill(next)}<a class="go" style="margin-top:14px" href="#s-${esc(next.id)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a></div></div>
      <a class="prev wt-next-card" href="#s-${esc(next.id)}" aria-label="Открыть ${esc(next.title)}"><div class="wt-next-icon" aria-hidden="true">${next.kind==="homework"?"✓":lessonVideo(next)?"▶":"≡"}</div><div><div class="small" style="color:#e8dcff">${next.kind==="homework"?"Практика":"Урок "+lnum(next)}</div><b>+${Number(next.xp)||0} XP</b></div></a>`
-    :`<div class="ctext"><h3>${all.length?"Курс пройден!":"Программа пока пуста"}</h3><p class="lead">${all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся здесь после публикации."}</p>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}</div>`}
+    :`<div class="ctext"><h3>${missing?"Часть программы ещё не опубликована":all.length?(days?"Маршрут пройден!":"Курс пройден!"):"Программа пока пуста"}</h3><p class="lead">${missing?"Недостающие уроки появятся после обновления программы администратором.":all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся здесь после публикации."}</p>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}</div>`}
    </div>
    <div class="rcol">
     <div class="card st"><div class="row"><div class="row" style="gap:12px;justify-content:flex-start"><span class="fl ${st.count?"on":""}">${FLAME}</span><b>${st.count?`Стрик ${st.count} ${plural(st.count,"день","дня","дней")}`:"Стрик пока пустой"}</b></div></div>
@@ -861,7 +905,7 @@ async function drawSchool(v){
     <div class="card"><div class="small">Уровень ${lv.n}</div><b style="font:700 22px 'Inter Tight'">${lv.name}</b>
      <div class="bar"><i style="width:${lv.to?Math.round((xp-lv.from)/(lv.to-lv.from)*100):100}%;background:var(--dusk)"></i></div>
      <div class="row small"><span><b style="color:var(--ink)">${xp.toLocaleString("ru-RU")}</b>${lv.to?" / "+lv.to.toLocaleString("ru-RU"):""} XP</span><span>${lv.to?`Ещё ${(lv.to-xp).toLocaleString("ru-RU")} до «${lv.next}»`:"Максимальный уровень"}</span></div></div>
-    <div class="card"><div class="row"><b>Мой прогресс</b><span class="small">${doneN} из ${all.length}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${pc}% курса</div></div>
+    <div class="card"><div class="row"><b>Мой прогресс</b><span class="small">${doneN} из ${total}</span></div><div class="bar"><i style="width:${pc}%"></i></div><div class="small">${pc}% выбранного маршрута</div></div>
    </div>
   </div>
   <div class="wt-metrics">
@@ -871,11 +915,12 @@ async function drawSchool(v){
    <div class="card"><span class="small">На доработку</span><strong>${redo.length}</strong>${redo.length?`<a href="#s-${esc(redo[0].id)}" class="small">Исправить →</a>`:""}</div>
   </div>
   <div class="wt-dash-links"><a class="card" href="#projects"><b>Проекты портфолио →</b><span class="small">Пять учебных заказов, брифы и критерии приёмки</span></a><a class="card" href="#me"><b>Мой кабинет →</b><span class="small">Активность, достижения и история работ</span></a></div>
-  <div class="row" style="margin-top:44px"><div><h2 style="font-size:32px">Карта обучения</h2><p class="small" style="margin:8px 0 0">${V2.mods.length} модулей · ${lessonItems.length} уроков · ${homeworks.length} домашних заданий</p></div><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
+  ${days?fastAgenda(days):`  <div class="row" style="margin-top:44px"><div><h2 style="font-size:32px">Карта обучения</h2><p class="small" style="margin:8px 0 0">${V2.mods.length} модулей · ${lessonItems.length} уроков · ${homeworks.length} домашних заданий</p></div><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
   ${mapView==="map"?mapHtml():`<div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=nextAction(its)||its[0];
    return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
+  `}
  </div>`;
- if(mapView==="map")requestAnimationFrame(drawPath);
+ if(!days&&mapView==="map")requestAnimationFrame(drawPath);
  const syncBtn=$("v2sync");if(syncBtn)syncBtn.addEventListener("click",v2sync);
  celebrate();
 }
@@ -927,7 +972,7 @@ function drawPath(){
  svg.innerHTML=`<path d="${all}" class="pa"/><path d="${done}" class="pd"/>`;
 }
 window.addEventListener("resize",()=>{if(route==="school"&&mapView==="map")drawPath()});
-view.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;mapView=b.dataset.view;try{localStorage.setItem("wt-map",mapView)}catch(err){}redraw()});
+view.addEventListener("click",e=>{const choice=e.target.closest("[data-path]");if(choice&&route==="school"){setStudyPath(choice.dataset.path);drawSchool(view).catch(error=>toast("Не удалось открыть маршрут"));return}const b=e.target.closest("[data-view]");if(!b)return;mapView=b.dataset.view;try{localStorage.setItem("wt-map",mapView)}catch(err){}redraw()});
 function celebrate(){
  let seen;try{seen=JSON.parse(localStorage.getItem("wt-bosses-"+me.id)||"[]")}catch(e){seen=[]}
  const beaten=V2.items.filter(x=>x.kind==="homework"&&hwState(x)==="accepted").map(x=>x.id);const fresh=beaten.filter(id=>!seen.includes(id));
@@ -966,13 +1011,14 @@ async function drawItem(v,h){
  if(lastItemId!==id){v2tab="notes";lastItemId=id}
  const m=V2.mods.find(x=>x.id===it.module_id);
  if(!m){v.innerHTML='<div class="wrap" style="padding:36px 20px">Модуль не найден. <a href="#school">К обучению</a></div>';return}
- const its=modItems(m.id),all=ordered(),gi=all.indexOf(it),prev=all[gi-1],next=all[gi+1];
+ const days=studyPath()==="fast"?fastDays():null,day=days?.find(d=>d.entries.some(e=>e.item?.id===id));
+ const its=day?day.entries.map(e=>e.item).filter(Boolean):modItems(m.id),all=day?fastItems(days):ordered(),gi=all.indexOf(it),prev=all[gi-1],next=all[gi+1];
  const mi=V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(m)+1,mp=moduleProgress(its);
  const src=lessonVideo(it),hw=it.kind==="homework";
  const nav=`<div class="wt-lesson-actions"><div>${prev?`<a class="btn ghost sm" href="#s-${esc(prev.id)}">← Назад</a>`:""}</div>${hw?"":`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Отметить пройденным"}</button>`}<div>${next?`<a class="btn ghost sm" href="#s-${esc(next.id)}">Далее →</a>`:'<a class="btn ghost sm" href="#school">К программе →</a>'}</div></div>`;
  v.innerHTML=`<div class="wrap v2 wt-lesson" style="padding:24px 20px 56px"><div class="lay">
   <div class="main">
-   <div class="crumbs small"><a href="#school">Моя школа</a> › Модуль ${mi} · ${esc(m.title)}</div>
+   <div class="crumbs small"><a href="#school">Моя школа</a> › ${day?"Быстрый старт · День "+day.n:"Модуль "+mi} · ${esc(m.title)}</div>
    <div class="wt-lesson-head">
     <div class="row" style="justify-content:flex-start;gap:8px"><span class="pill">${hw?"Практика":src?"Видеоурок":"Текстовый урок"}${!hw?" · "+lnum(it):""}</span>${itemPill(it)}<span class="small">${it.duration?esc(it.duration)+" · ":""}+${Number(it.xp)||0} XP${hw?" после проверки":""}</span></div>
     <h2>${esc(it.title)}</h2>
@@ -986,15 +1032,15 @@ async function drawItem(v,h){
    ${nav}
   </div>
   <aside class="sideb card">
-   <div class="row"><b>Программа модуля</b><span class="small">${mp.done}/${mp.total}</span></div>
+   <div class="row"><b>${day?"План дня "+day.n:"Программа модуля"}</b><span class="small">${mp.done}/${mp.total}</span></div>
    <div class="bar" role="progressbar" aria-label="Прогресс модуля" aria-valuenow="${mp.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${mp.percent}%"></i></div>
-   <label class="small" style="display:block;margin-top:14px">Модуль ${mi}<select id="modsel" style="margin-top:6px">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((x,i)=>`<option value="${esc(x.id)}" ${x.id===m.id?"selected":""}>${i+1}. ${esc(x.title)}</option>`).join("")}</select></label>
+   <label class="small" style="display:block;margin-top:14px">${day?"День маршрута":"Модуль "+mi}<select id="modsel" style="margin-top:6px">${day?days.map(d=>`<option value="${d.n}" ${d.n===day.n?"selected":""}>${d.n}. ${esc(d.title)}</option>`).join(""):V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((x,i)=>`<option value="${esc(x.id)}" ${x.id===m.id?"selected":""}>${i+1}. ${esc(x.title)}</option>`).join("")}</select></label>
    <details class="wt-lesson-list" ${matchMedia("(min-width:1001px)").matches?"open":""}><summary>Уроки и задания · ${its.length}</summary>
-   <ol class="ls">${its.map(x=>`<li class="${x.id===it.id?"cur":""}"><a href="#s-${esc(x.id)}" ${x.id===it.id?'aria-current="page"':""}><span class="ck ${isDone(x)?"on":hwState(x)==="redo"?"redo":isPassed(x)?"half":""}" aria-hidden="true"></span><span class="t">${x.kind==="homework"?"":lnum(x)+". "}${esc(x.title)}<small class="wt-item-state">${x.kind==="homework"?itemState(x)[0]:isDone(x)?"Пройден":x.duration?esc(x.duration):"Урок"}</small></span></a>${profile.is_admin?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
+   <ol class="ls">${its.map(x=>`<li class="${x.id===it.id?"cur":""}"><a href="#s-${esc(x.id)}" ${x.id===it.id?'aria-current="page"':""}><span class="ck ${isDone(x)?"on":hwState(x)==="redo"?"redo":isPassed(x)?"half":""}" aria-hidden="true"></span><span class="t">${x.kind==="homework"?"":lnum(x)+". "}${esc(x.title)}<small class="wt-item-state">${x.kind==="homework"?itemState(x)[0]:isDone(x)?"Пройден":x.duration?esc(x.duration):"Урок"}</small></span></a>${profile.is_admin&&!day?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
    </details>
    ${profile.is_admin?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn ghost sm" data-v2="addles">+ Урок</button><button class="btn ghost sm" data-v2="addhw">+ Домашка</button><button class="btn ghost sm" data-v2="editmod">Модуль</button></div><div id="modedit"></div>`:""}
   </aside></div></div>`;
- $("modsel").addEventListener("change",e=>{const f=modItems(e.target.value);const t=nextAction(f)||f[0];if(t){v2edit=false;location.hash="s-"+t.id}else{e.target.value=m.id;toast("В модуле пока нет уроков")}});
+ $("modsel").addEventListener("change",e=>{const f=day?days.find(d=>d.n===Number(e.target.value))?.entries.map(x=>x.item).filter(Boolean)||[]:modItems(e.target.value);const t=nextAction(f)||f[0];if(t){v2edit=false;location.hash="s-"+t.id}else{e.target.value=day?day.n:m.id;toast("Материалы пока не опубликованы")}});
  drawPane(it);
 }
 function drawPane(it){
