@@ -41,6 +41,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .hidden{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:150px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.rank-self{margin:20px 0;background:linear-gradient(120deg,#193453,#101d34);border-color:#9b804c}.rank-self b,.rank-self strong,.ranks td:last-child{color:var(--gold-light)}.rank-self .row+.row{margin-top:8px;font-size:14px}.ranks th:nth-last-child(-n+2),.ranks td:nth-last-child(-n+2){text-align:right}.ranks td{font-variant-numeric:tabular-nums}.ranks .own{background:#e5bd7017}.ranks .own td:first-child{box-shadow:inset 3px 0 var(--gold)}.ranks td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:700px){.ranks td,.ranks th{padding:12px 4px;font-size:13px}.top .wrap{flex-wrap:wrap;padding-top:6px}.top .me{margin-left:auto}.top .tabs{order:3;flex:1 0 100%;padding-bottom:6px}.top .tabs a{font-size:13px;padding:0 9px}}
 </style>
 </head>
 <body>
@@ -531,20 +533,20 @@ async function go(){
  if(!profile)return;
  let h=location.hash.slice(1);
  if(h==="learn"||h==="lessons"||h.startsWith("day-")){history.replaceState(null,"",location.pathname+location.search+"#school");h="school"}
- const valid=["school","fast","deep","projects","money","me"].concat(profile.is_admin?["students","review"]:[]);
+ const valid=["school","fast","deep","projects","ranking","money","me"].concat(profile.is_admin?["students","review"]:[]);
  route=valid.includes(h)?h:(h.startsWith("st-")&&profile.is_admin?"student":(/^[sfd]-/.test(h)?"item":"school"));
  if(route==="fast"||route==="deep")setStudyPath(route);
  if(route==="item"&&/^[fd]-/.test(h))setStudyPath(h.startsWith("f-")?"fast":"deep");
  drawTabs();
  const v=$("view");
- try{await ({projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,student:drawStudent,school:drawSchool,fast:drawStudyRoute,deep:drawStudyRoute,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
+ try{await ({ranking:drawRanking,projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,student:drawStudent,school:drawSchool,fast:drawStudyRoute,deep:drawStudyRoute,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
  if(location.hash.slice(1)!==h)return;
  $("jump").classList.add("hidden");
  window.scrollTo(0,0);
 }
 let pending=0;
 function drawTabs(){
- const t=[["school","Моя школа"],["projects","Проекты"],["money","Заработок"]];
+ const t=[["school","Моя школа"],["projects","Проекты"],["ranking","Рейтинг"],["money","Заработок"]];
  if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"]);
  $("tabs").innerHTML=t.map(([k,n])=>`<a href="#${k}" class="${route===k||(k==="students"&&route==="student")||(k==="school"&&["item","fast","deep"].includes(route))?"on":""}">${n}${k==="review"&&pending?`<span class="cnt">${pending}</span>`:""}</a>`).join("");
 }
@@ -651,6 +653,36 @@ view.addEventListener("submit",async e=>{
  if(f.id==="gfm"){const g=Math.round(+f.goal.value);if(!(g>0))return;const {error}=await sb.from("profiles").update({goal:g}).eq("id",me.id);if(error){toast("Не сохранилось");return}profile.goal=g;drawMoney(view);toast("Цель обновлена");return}
  if(f.id==="edf")saveLesson(f);
 });
+
+function rankingHtml(rows,week){
+ const list=rows.map(r=>({name:String(r.alias),mine:r.mine===true,score:Number(week?r.week_xp:r.xp),tasks:Number(week?r.week_tasks:r.tasks)}))
+ .sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+ let place=0;
+ list.forEach((r,i)=>{if(!i||r.score!==list[i-1].score)place=i+1;r.place=r.score?place:null});
+ const mine=list.find(r=>r.mine),above=mine&&list.filter(r=>r.score>mine.score).at(-1);
+ const hint=mine?(above?'До места № '+above.place+' осталось '+(above.score-mine.score)+' XP':mine.score?'Ты на первом месте':'Пройди урок, чтобы получить первые XP'):'';
+ return `<div class="row"><div class="seg"><button data-period="week" aria-pressed="${week}" aria-selected="${week}">За неделю</button><button data-period="all" aria-pressed="${!week}" aria-selected="${!week}">За всё время</button></div><span class="small">Участников · ${list.length}</span></div>
+ ${mine?`<div class="card rank-self"><div class="row"><b>${mine.place?'Твоё место · '+mine.place:'Пока без места'}</b><strong>${mine.score} XP</strong></div><div class="row"><span>${hint}</span><a href="#school">К урокам →</a></div></div>`:''}
+ ${list.length?`<table class="tbl ranks"><thead><tr><th>№</th><th>Участник</th><th>Принято ДЗ</th><th>XP</th></tr></thead><tbody>${list.map(r=>`<tr class="${r.mine?'own':''}"><td>${r.place||'—'}</td><td>${esc(r.name)}${r.mine?' · ты':''}</td><td>${r.tasks}</td><td>${r.score}</td></tr>`).join('')}</tbody></table>`:'<p>Пока нет участников.</p>'}
+ <p class="small">XP начисляются за пройденные уроки и принятые задания. Каждое задание учитывается один раз по дате первой принятой сдачи. При равных баллах место общее. Неделя начинается в понедельник по Красноярску.</p>`;
+}
+let rankingRequest=0;
+async function drawRanking(v){
+ const ticket=++rankingRequest;
+ v.innerHTML='<div class="wrap" style="padding:32px 20px"><h2>Рейтинг учеников</h2><div id="ranking" style="margin-top:24px" aria-live="polite">Загружаю результаты…</div></div>';
+ const box=$("ranking");
+ try{
+ const {data,error}=await sb.rpc("wt_ranking");
+ if(ticket!==rankingRequest||route!=="ranking")return;
+ if(error||!Array.isArray(data))throw error||new Error();
+ const paint=week=>{box.innerHTML=rankingHtml(data,week);box.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{paint(b.dataset.period==="week");box.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})})};
+ paint(true);
+ }catch(e){if(route!=="ranking"||ticket!==rankingRequest)return;
+ await v2load().catch(()=>{});
+ if(route!=="ranking"||ticket!==rankingRequest)return;
+ box.innerHTML=`${V2.loaded&&!profile.is_admin?`<div class="card rank-self"><div class="row"><b>Твой результат за всё время</b><strong>${xpTotal()} XP</strong></div><a href="#school">К урокам →</a></div>`:""}<p>${e?.code==="PGRST202"?"Рейтинг ещё не подключён.":"Не удалось загрузить результаты."}</p><button class="btn ghost sm" id="rankRetry">Повторить</button> ${profile.is_admin?'<a href="leaderboard.sql" download>Скачать SQL для подключения</a>':''}`;
+ $("rankRetry").onclick=()=>drawRanking(v)}
+}
 
 /* ---------- money ---------- */
 function drawMoney(v){
