@@ -22,7 +22,7 @@ const injected=app.replace(/start\(\);\s*}\s*$/, `
 globalThis.test={
  init(mods,items){me={id:"test",email:"test@example.invalid"};profile={id:"test",name:"Тест",goal:100000,created_at:"2025-01-01",is_admin:false};Object.assign(V2,{mods,items,done:{},subs:[],hwc:[],loaded:true});},
  V2,nextAction,isDone,isPassed,curriculumPlan,moduleProgress,itemState,lessonVideo,videosHtml,studyPath,setStudyPath,fastDays,fastItems,dayComplete,
- route(r){route=r}, go, drawSchool,drawProjects,drawItem,drawMe,drawTabs,studentProgress, setAdmin(){profile.is_admin=true}, setAll(a){all=a},
+ rankingHtml,route(r){route=r}, go, drawSchool,drawProjects,drawItem,drawMe,drawTabs,studentProgress, setAdmin(){profile.is_admin=true}, setAll(a){all=a},
  setItem(id){location.hash="#s-"+id;route="item"}, setTab(t){v2tab=t},getTab(){return v2tab}
 };}
 `);
@@ -30,6 +30,13 @@ vm.runInContext(injected,ctx);
 const t=ctx.test,M=curriculum.map(({items,...m})=>m);
 (async()=>{
  t.init(M,items);
+ const sample=[{alias:"A",xp:100,week_xp:50,tasks:1,week_tasks:1},{alias:"B",xp:200,week_xp:50,tasks:2,week_tasks:1},{alias:"<C>",xp:300,week_xp:30,tasks:2,week_tasks:0,mine:true}];
+ const w=t.rankingHtml(sample,true),a=t.rankingHtml(sample,false);
+ assert.match(w,/Твоё место · 3/);assert.match(w,/осталось 20 XP/);assert.match(w,/&lt;C&gt;/);
+ assert.equal((w.match(/<td>1<\/td><td>[AB]/g)||[]).length,2);
+ assert.match(a,/Твоё место · 1/);assert.match(t.rankingHtml([],true),/нет участников/);
+ assert.match(t.rankingHtml([{...sample[2],week_xp:0}],true),/Пока без места/);
+
  t.drawTabs();assert.doesNotMatch(el("tabs").innerHTML,/Архив|#learn|7 дней/);
  t.setAdmin();t.drawTabs();assert.doesNotMatch(el("tabs").innerHTML,/#lessons|#learn/);assert.match(el("tabs").innerHTML,/#review/);
  t.init(M,items);
