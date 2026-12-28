@@ -357,7 +357,7 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 .home-resume{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(22px,3vw,34px);background:radial-gradient(520px 260px at 100% 0%,#63435466,transparent 70%),var(--bg2);border-color:#614653;min-height:240px}
 .home-resume h3{font-size:clamp(26px,3.8vw,40px);line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere;margin:12px 0 8px}.home-resume .go{max-width:340px;margin-top:0}.home-resume .lead{margin:0}.home-resume .small{color:var(--mute)}
 .home-progress{display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px}.home-progress .big{font-size:64px;letter-spacing:-.04em}.home-progress .bar{margin:12px 0 6px}
-.wt-home .wt-path-choice{margin-top:30px}.wt-home .wt-path-option{min-height:0;padding:22px;gap:9px}.wt-path-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
+.wt-home .wt-path-choice{margin-top:30px}.wt-home .wt-path-option{min-height:0;padding:22px;gap:9px;text-decoration:none}.wt-path-option .bar{display:block;width:100%}.wt-route-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-top:18px}.wt-route-head h2{font-weight:700;letter-spacing:-.03em}.wt-route-head p{margin:8px 0 0}.wt-route-page .wt-fast-agenda{margin-top:24px}.wt-route-summary{margin-top:22px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.wt-route-summary .btn{white-space:normal}@media(max-width:600px){.wt-route-summary{grid-template-columns:1fr}.wt-route-summary .btn{width:100%}}.wt-path-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--mute)}
 .wt-home .wt-path-option.chosen{box-shadow:none}.wt-home .wt-metrics{margin-top:16px}
 .wt-home .wt-dash-links{grid-template-columns:repeat(3,minmax(0,1fr))}.wt-home .wt-dash-links a{min-height:90px}
 .home-admin{margin-top:18px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}.home-admin summary{color:var(--mute)}
@@ -480,11 +480,13 @@ async function go(){
  if(!profile)return;
  let h=location.hash.slice(1);
  if(h==="learn"||h==="lessons"||h.startsWith("day-")){history.replaceState(null,"",location.pathname+location.search+"#school");h="school"}
- const valid=["school","projects","money","me"].concat(profile.is_admin?["students","review"]:[]);
- route=valid.includes(h)?h:(h.startsWith("st-")&&profile.is_admin?"student":(h.startsWith("s-")?"item":"school"));
+ const valid=["school","fast","deep","projects","money","me"].concat(profile.is_admin?["students","review"]:[]);
+ route=valid.includes(h)?h:(h.startsWith("st-")&&profile.is_admin?"student":(/^[sfd]-/.test(h)?"item":"school"));
+ if(route==="fast"||route==="deep")setStudyPath(route);
+ if(route==="item"&&/^[fd]-/.test(h))setStudyPath(h.startsWith("f-")?"fast":"deep");
  drawTabs();
  const v=$("view");
- try{await ({projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,student:drawStudent,school:drawSchool,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
+ try{await ({projects:drawProjects,money:drawMoney,students:drawStudents,review:drawReview,student:drawStudent,school:drawSchool,fast:drawStudyRoute,deep:drawStudyRoute,item:drawItem,me:drawMe})[route](v,h)}catch(err){console.error(err);if(location.hash.slice(1)===h)v.innerHTML=`<div class="wrap" style="padding:36px 20px"><h2>Не удалось загрузить страницу</h2><p class="lead">Проверь соединение и обнови страницу.</p><a class="btn ghost" style="margin-top:16px" href="#school">К обучению</a></div>`}
  if(location.hash.slice(1)!==h)return;
  $("jump").classList.add("hidden");
  window.scrollTo(0,0);
@@ -493,7 +495,7 @@ let pending=0;
 function drawTabs(){
  const t=[["school","Моя школа"],["projects","Проекты"],["money","Заработок"]];
  if(profile.is_admin)t.push(["students","Ученики"],["review","Проверка"]);
- $("tabs").innerHTML=t.map(([k,n])=>`<a href="#${k}" class="${route===k||(k==="students"&&route==="student")||(k==="school"&&route==="item")?"on":""}">${n}${k==="review"&&pending?`<span class="cnt">${pending}</span>`:""}</a>`).join("");
+ $("tabs").innerHTML=t.map(([k,n])=>`<a href="#${k}" class="${route===k||(k==="students"&&route==="student")||(k==="school"&&["item","fast","deep"].includes(route))?"on":""}">${n}${k==="review"&&pending?`<span class="cnt">${pending}</span>`:""}</a>`).join("");
 }
 
 /* ---------- learn ---------- */
@@ -871,10 +873,11 @@ function fastDays(){
  return FAST_DAYS.map((d,i)=>({...d,n:i+1,entries:d.refs.map(r=>({ref:r,item:match(r)}))}));
 }
 const fastItems=days=>days.flatMap(d=>d.entries.map(e=>e.item).filter(Boolean));
+const routeLesson=(it,path)=>"#"+(path==="fast"?"f-":"d-")+esc(it.id);
 const dayComplete=d=>d.entries.every(e=>e.item&&isDone(e.item));
 function pathChoiceHtml(path){
  const deep=ordered(),fast=fastItems(fastDays());
- const option=(k,title,meta,desc,its)=>{const done=its.filter(isDone).length;return `<button type="button" class="wt-path-option ${path===k?"chosen":""}" data-path="${k}" aria-pressed="${path===k}"><span class="wt-path-meta">${meta}</span><strong>${title}</strong><span>${desc}</span><div class="bar" style="margin:3px 0"><i style="width:${its.length?Math.round(done/its.length*100):0}%"></i></div><span class="row small"><span>${done} / ${its.length} материалов</span><span class="wt-path-action" style="margin:0">${path===k?"✓ Выбрано":"Выбрать →"}</span></span></button>`};
+ const option=(k,title,meta,desc,its)=>{const done=its.filter(isDone).length;return `<a href="#${k}" class="wt-path-option ${path===k?"chosen":""}"><span class="wt-path-meta">${meta}</span><strong>${title}</strong><span>${desc}</span><span class="bar" style="margin:3px 0"><i style="width:${its.length?Math.round(done/its.length*100):0}%"></i></span><span class="row small"><span>${done} / ${its.length} материалов</span><span class="wt-path-action" style="margin:0">${path===k?"Открыть маршрут →":"Выбрать и открыть →"}</span></span></a>`};
  return `<div class="wt-path-choice"><div class="row"><h3>Маршруты обучения</h3><span class="small">Общий прогресс сохраняется при переключении</span></div><div class="wt-path-options">
  ${option("fast","Быстрый старт","14 дней · 2 проекта","Tilda, Zero Block, портфолио, отклики и переговоры. Подготовка к поиску клиентов.",fast)}
  ${option("deep","Полная программа",V2.mods.length+" модулей · 5 проектов","Углублённая Tilda, дизайн, вёрстка, WordPress и работа с клиентами.",deep)}
@@ -883,7 +886,7 @@ function pathChoiceHtml(path){
 function fastAgenda(days){
  const current=days.find(d=>!dayComplete(d));
  return `<div class="wt-fast-agenda"><div class="row"><div><h2 style="font-size:32px">План на 14 дней</h2><p class="small">Темп ориентировочный. Практика, проверка и поиск клиента могут занять больше времени.</p></div><b>${days.filter(dayComplete).length} / ${days.length} дней завершено</b></div>
- ${days.map(d=>{const done=d.entries.filter(e=>e.item&&isDone(e.item)).length;return `<details class="card wt-fast-day" ${current===d?"open":""}><summary><span class="wt-day-no">${d.n}</span><span class="wt-day-name"><b>${esc(d.title)}</b><small>${esc(d.goal)}</small></span><span class="small wt-day-count">${done}/${d.entries.length}</span></summary><ol>${d.entries.map(({ref,item})=>`<li>${item?`<a href="#s-${esc(item.id)}"><span>${esc(item.title)}</span>${itemPill(item)}</a>`:`<span class="wt-unavailable">${esc(ref.title)} <span class="small">После обновления программы</span></span>`}</li>`).join("")}</ol></details>`}).join("")}
+ ${days.map(d=>{const done=d.entries.filter(e=>e.item&&isDone(e.item)).length;return `<details class="card wt-fast-day" ${current===d?"open":""}><summary><span class="wt-day-no">${d.n}</span><span class="wt-day-name"><b>${esc(d.title)}</b><small>${esc(d.goal)}</small></span><span class="small wt-day-count">${done}/${d.entries.length}</span></summary><ol>${d.entries.map(({ref,item})=>`<li>${item?`<a href="${routeLesson(item,"fast")}"><span>${esc(item.title)}</span>${itemPill(item)}</a>`:`<span class="wt-unavailable">${esc(ref.title)} <span class="small">После обновления программы</span></span>`}</li>`).join("")}</ol></details>`}).join("")}
  <div class="card wt-fast-finish"><h3>Следующий шаг — реальные клиенты</h3><p class="small">После начала откликов продолжай поиск, фиксируй ответы и сделки. Первый заказ не гарантирован.</p><div class="row" style="justify-content:flex-start"><a class="btn sm" href="#money">Трекер заказов →</a><a class="btn ghost sm" href="#projects">Портфолио</a></div></div></div>`;
 }
 
@@ -904,7 +907,7 @@ async function drawSchool(v){
   <div class="hi"><div><h2>${greet()}, ${esc(profile.name||"друг")}</h2><p class="small">Твоё обучение · ${path==="fast"?"Быстрый старт":"Полная программа"}</p></div><span class="small">${esc(date[0].toUpperCase()+date.slice(1))}</span></div>
   <div class="home-overview">
    <div class="card home-resume">
-   ${next?`<div><div class="small" style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Продолжить обучение"}</div><h3>${esc(next.title)}</h3><p class="lead">${esc(nm?.title||"")} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p></div><div class="row"><a class="go" style="flex:1" href="#s-${esc(next.id)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a><span class="small">+${Number(next.xp)||0} XP</span></div>`:`<div><h3>${missing?"Часть программы ещё не опубликована":all.length?(days?"Маршрут пройден!":"Курс пройден!"):"Программа пока пуста"}</h3><p class="lead">${missing?"Недостающие уроки появятся после обновления программы.":all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся после публикации."}</p></div>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}`}
+   ${next?`<div><div class="small" style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Продолжить обучение"}</div><h3>${esc(next.title)}</h3><p class="lead">${esc(nm?.title||"")} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p></div><div class="row"><a class="go" style="flex:1" href="${routeLesson(next,path)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a><span class="small">+${Number(next.xp)||0} XP</span></div>`:`<div><h3>${missing?"Часть программы ещё не опубликована":all.length?(days?"Маршрут пройден!":"Курс пройден!"):"Программа пока пуста"}</h3><p class="lead">${missing?"Недостающие уроки появятся после обновления программы.":all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся после публикации."}</p></div>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}`}
    </div>
    <div class="card home-progress"><div><div class="small">Прогресс маршрута</div><div class="big" style="margin-top:8px">${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div><div class="row small"><span>${doneN} из ${total} материалов</span><span>Уровень ${lv.n}</span></div></div><div><div class="row"><b>${st.count?st.count+" "+plural(st.count,"день","дня","дней")+" подряд":"Начни серию занятий"}</b><span class="small">${xp.toLocaleString("ru-RU")} XP</span></div><div class="wk" style="margin-top:8px">${st.week.map(d=>`<div class="${d.on?"on":""} ${d.today?"td":""}">${FLAME}<span>${esc(d.lbl)}</span></div>`).join("")}</div></div></div>
   </div>
@@ -912,18 +915,33 @@ async function drawSchool(v){
   <div class="wt-metrics">
    <div class="card"><span class="small">Уроки пройдены</span><strong>${lessonItems.filter(isDone).length}<small> / ${lessonItems.length}</small></strong></div>
    <div class="card"><span class="small">Домашки приняты</span><strong>${homeworks.filter(isDone).length}<small> / ${homeworks.length}</small></strong></div>
-   <div class="card"><span class="small">На проверке</span><strong>${wait.length}</strong>${wait.length?`<a href="#s-${esc(wait[0].id)}" class="small">Открыть работу →</a>`:""}</div>
-   <div class="card"><span class="small">На доработку</span><strong>${redo.length}</strong>${redo.length?`<a href="#s-${esc(redo[0].id)}" class="small">Исправить →</a>`:""}</div>
+   <div class="card"><span class="small">На проверке</span><strong>${wait.length}</strong>${wait.length?`<a href="${routeLesson(wait[0],path)}" class="small">Открыть работу →</a>`:""}</div>
+   <div class="card"><span class="small">На доработку</span><strong>${redo.length}</strong>${redo.length?`<a href="${routeLesson(redo[0],path)}" class="small">Исправить →</a>`:""}</div>
   </div>
   <div class="wt-dash-links"><a class="card" href="#projects"><b>Проекты портфолио →</b><span class="small">Брифы, практика и критерии приёмки</span></a><a class="card" href="#money"><b>Заработок →</b><span class="small">Заказы и финансовая цель</span></a><a class="card" href="#me"><b>Мой кабинет →</b><span class="small">Активность, достижения и история работ</span></a></div>
   ${profile.is_admin?`<details class="home-admin"><summary>Управление программой</summary><p class="small">Редактор доступен внутри каждого урока. Синхронизация обновляет материалы, сохраняя ID, вложения и записи прогресса.</p><button class="btn sm" id="v2sync" style="margin:0 0 16px">Обновить программу в базе</button></details>`:""}
-  ${days?fastAgenda(days):`  <div class="row" style="margin-top:44px"><div><h2 style="font-size:32px">Карта обучения</h2><p class="small" style="margin:8px 0 0">${V2.mods.length} модулей · ${lessonItems.length} уроков · ${homeworks.length} домашних заданий</p></div><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
+ </div>`;
+ const syncBtn=$("v2sync");if(syncBtn)syncBtn.addEventListener("click",v2sync);
+ celebrate();
+}
+async function drawStudyRoute(v,h){
+ const path=h==="fast"?"fast":"deep";
+ v.innerHTML='<div class="wrap" style="padding:36px 20px"><p class="lead">Загружаю маршрут…</p></div>';
+ await v2load();
+ if(route!==path||location.hash!=="#"+path)return;
+ setStudyPath(path);
+ const days=path==="fast"?fastDays():null,all=days?fastItems(days):ordered(),next=nextAction(all);
+ const total=days?days.reduce((n,d)=>n+d.entries.length,0):all.length,done=all.filter(isDone).length;
+ const lessonItems=all.filter(x=>x.kind==="lesson"),homeworks=all.filter(x=>x.kind==="homework");
+ v.innerHTML=`<div class="wrap v2 wt-route-page" style="padding:28px 20px 56px"><a class="small" href="#school">← Моя школа</a>
+ <div class="wt-route-head"><div><h2>${days?"Быстрый старт":"Полная программа"}</h2><p class="lead">${days?"14 дней · 2 проекта · подготовка к поиску клиентов":V2.mods.length+" модулей · 5 проектов"}</p></div><a class="btn ghost sm" href="#${days?"deep":"fast"}">${days?"Полная программа":"Быстрый старт"} →</a></div>
+ <div class="card wt-route-summary"><div><div class="row"><b>Прогресс маршрута</b><span>${done} / ${total}</span></div><div class="bar"><i style="width:${total?Math.round(done/total*100):0}%"></i></div><span class="small">${next?"Далее: "+esc(next.title):done===total&&total?"Маршрут пройден":"Ожидает публикации"}</span></div>${next?`<a class="btn" href="${routeLesson(next,path)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":"Продолжить обучение"} →</a>`:""}</div>
+ ${days?fastAgenda(days):`  <div class="row" style="margin-top:32px"><div><h2 style="font-size:32px">Карта обучения</h2><p class="small" style="margin:8px 0 0">${V2.mods.length} модулей · ${lessonItems.length} уроков · ${homeworks.length} домашних заданий</p></div><div class="row" style="gap:8px"><div class="seg"><button type="button" data-view="map" aria-selected="${mapView==="map"}">Карта</button><button type="button" data-view="list" aria-selected="${mapView==="list"}">Список</button></div>${profile.is_admin?`<button class="btn ghost sm" data-v2="addmod">+ Модуль</button>`:""}</div></div>
   ${mapView==="map"?mapHtml():`<div class="mods">${V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((m,i)=>{const its=modItems(m.id),d=its.filter(isDone).length,p=its.length?Math.round(d/its.length*100):0,f=nextAction(its)||its[0];
-   return `<a class="mod" href="${f?"#s-"+esc(f.id):"#school"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
+   return `<a class="mod" href="${f?routeLesson(f,"deep"):"#deep"}"><div class="small">Модуль ${i+1}</div><h3>${esc(m.title)}</h3><p class="small">${esc(m.descr)}</p><div style="margin-top:auto"><div class="bar"><i style="width:${p}%"></i></div><div class="row small"><span>${its.filter(x=>x.kind==="lesson").length} уроков · ${its.filter(x=>x.kind==="homework").length} дз</span><span>${p}%</span></div></div></a>`}).join("")}</div>`}
   `}
  </div>`;
  if(!days&&mapView==="map")requestAnimationFrame(drawPath);
- const syncBtn=$("v2sync");if(syncBtn)syncBtn.addEventListener("click",v2sync);
  celebrate();
 }
 
@@ -941,9 +959,9 @@ function mapNodes(){
   const rest=its.filter(x=>x!==boss),restDone=rest.length?rest.every(isPassed):true,allDone=its.length&&its.every(isDone);
   const p=its.length?Math.round(its.filter(isDone).length/its.length*100):0;const f=nextAction(its)||its[0];
   const st=allDone?"done":open?"cur":"lock";
-  out.push({type:"mod",n:i+1,title:m.title,p,st,href:f?"#s-"+f.id:"#school",lessons:its.filter(x=>x.kind==="lesson").length});
+  out.push({type:"mod",n:i+1,title:m.title,p,st,href:f?routeLesson(f,"deep"):"#deep",lessons:its.filter(x=>x.kind==="lesson").length});
   if(boss){const hs=hwState(boss);const bst=hs==="accepted"?"done":hs==="sent"?"wait":(open&&restDone)?"ready":"lock";
-   out.push({type:"boss",n:i+1,title:boss.title.replace(/^Домашка:\s*/,""),st:bst,href:"#s-"+boss.id,xp:boss.xp,id:boss.id});
+   out.push({type:"boss",n:i+1,title:boss.title.replace(/^Домашка:\s*/,""),st:bst,href:routeLesson(boss,"deep"),xp:boss.xp,id:boss.id});
    if(hs!=="accepted")open=false}
   else if(!allDone)open=false;
  });
@@ -973,8 +991,8 @@ function drawPath(){
  let all="",done="";for(let i=0;i<pts.length-1;i++){const d=seg(pts[i],pts[i+1]);all+=d;if(i<lastDone)done+=d}
  svg.innerHTML=`<path d="${all}" class="pa"/><path d="${done}" class="pd"/>`;
 }
-window.addEventListener("resize",()=>{if(route==="school"&&mapView==="map")drawPath()});
-view.addEventListener("click",e=>{const choice=e.target.closest("[data-path]");if(choice&&route==="school"){setStudyPath(choice.dataset.path);drawSchool(view).catch(error=>toast("Не удалось открыть маршрут"));return}const b=e.target.closest("[data-view]");if(!b)return;mapView=b.dataset.view;try{localStorage.setItem("wt-map",mapView)}catch(err){}redraw()});
+window.addEventListener("resize",()=>{if(route==="deep"&&mapView==="map")drawPath()});
+view.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b||route!=="deep")return;mapView=b.dataset.view;try{localStorage.setItem("wt-map",mapView)}catch(err){}redraw()});
 function celebrate(){
  let seen;try{seen=JSON.parse(localStorage.getItem("wt-bosses-"+me.id)||"[]")}catch(e){seen=[]}
  const beaten=V2.items.filter(x=>x.kind==="homework"&&hwState(x)==="accepted").map(x=>x.id);const fresh=beaten.filter(id=>!seen.includes(id));
@@ -1015,14 +1033,17 @@ async function drawItem(v,h){
  if(lastItemId!==id){v2tab="notes";lastItemId=id}
  const m=V2.mods.find(x=>x.id===it.module_id);
  if(!m){v.innerHTML='<div class="wrap" style="padding:36px 20px">Модуль не найден. <a href="#school">К обучению</a></div>';return}
- const days=studyPath()==="fast"?fastDays():null,day=days?.find(d=>d.entries.some(e=>e.item?.id===id));
+ const selected=h.startsWith("f-")?"fast":h.startsWith("d-")?"deep":studyPath();
+ const days=selected==="fast"?fastDays():null,day=days?.find(d=>d.entries.some(e=>e.item?.id===id));
+ if(h.startsWith("f-")&&!day){v.innerHTML='<div class="wrap" style="padding:36px 20px">Этот урок не входит в быстрый старт. <a href="#fast">К плану на 14 дней</a></div>';return}
+ const lessonPath=day?"fast":"deep";
  const its=day?day.entries.map(e=>e.item).filter(Boolean):modItems(m.id),all=day?fastItems(days):ordered(),gi=all.indexOf(it),prev=all[gi-1],next=all[gi+1];
  const mi=V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(m)+1,mp=moduleProgress(its);
  const src=lessonVideo(it),hw=it.kind==="homework";
- const nav=`<div class="wt-lesson-actions"><div>${prev?`<a class="btn ghost sm" href="#s-${esc(prev.id)}">← Назад</a>`:""}</div>${hw?"":`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Отметить пройденным"}</button>`}<div>${next?`<a class="btn ghost sm" href="#s-${esc(next.id)}">Далее →</a>`:'<a class="btn ghost sm" href="#school">К программе →</a>'}</div></div>`;
+ const nav=`<div class="wt-lesson-actions"><div>${prev?`<a class="btn ghost sm" href="${routeLesson(prev,lessonPath)}">← Назад</a>`:""}</div>${hw?"":`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Отметить пройденным"}</button>`}<div>${next?`<a class="btn ghost sm" href="${routeLesson(next,lessonPath)}">Далее →</a>`:`<a class="btn ghost sm" href="#${lessonPath}">К программе →</a>`}</div></div>`;
  v.innerHTML=`<div class="wrap v2 wt-lesson" style="padding:24px 20px 56px"><div class="lay">
   <div class="main">
-   <div class="crumbs small"><a href="#school">Моя школа</a> › ${day?"Быстрый старт · День "+day.n:"Модуль "+mi} · ${esc(m.title)}</div>
+   <div class="crumbs small"><a href="#school">Моя школа</a> › <a href="#${lessonPath}">${day?"Быстрый старт":"Полная программа"}</a> › ${day?"День "+day.n:"Модуль "+mi} · ${esc(m.title)}</div>
    <div class="wt-lesson-head">
     <div class="row" style="justify-content:flex-start;gap:8px"><span class="pill">${hw?"Практика":src?"Видеоурок":"Текстовый урок"}${!hw?" · "+lnum(it):""}</span>${itemPill(it)}<span class="small">${it.duration?esc(it.duration)+" · ":""}+${Number(it.xp)||0} XP${hw?" после проверки":""}</span></div>
     <h2>${esc(it.title)}</h2>
@@ -1040,11 +1061,11 @@ async function drawItem(v,h){
    <div class="bar" role="progressbar" aria-label="Прогресс модуля" aria-valuenow="${mp.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${mp.percent}%"></i></div>
    <label class="small" style="display:block;margin-top:14px">${day?"День маршрута":"Модуль "+mi}<select id="modsel" style="margin-top:6px">${day?days.map(d=>`<option value="${d.n}" ${d.n===day.n?"selected":""}>${d.n}. ${esc(d.title)}</option>`).join(""):V2.mods.slice().sort((a,b)=>a.pos-b.pos).map((x,i)=>`<option value="${esc(x.id)}" ${x.id===m.id?"selected":""}>${i+1}. ${esc(x.title)}</option>`).join("")}</select></label>
    <details class="wt-lesson-list" ${matchMedia("(min-width:1001px)").matches?"open":""}><summary>Уроки и задания · ${its.length}</summary>
-   <ol class="ls">${its.map(x=>`<li class="${x.id===it.id?"cur":""}"><a href="#s-${esc(x.id)}" ${x.id===it.id?'aria-current="page"':""}><span class="ck ${isDone(x)?"on":hwState(x)==="redo"?"redo":isPassed(x)?"half":""}" aria-hidden="true"></span><span class="t">${x.kind==="homework"?"":lnum(x)+". "}${esc(x.title)}<small class="wt-item-state">${x.kind==="homework"?itemState(x)[0]:isDone(x)?"Пройден":x.duration?esc(x.duration):"Урок"}</small></span></a>${profile.is_admin&&!day?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
+   <ol class="ls">${its.map(x=>`<li class="${x.id===it.id?"cur":""}"><a href="${routeLesson(x,lessonPath)}" ${x.id===it.id?'aria-current="page"':""}><span class="ck ${isDone(x)?"on":hwState(x)==="redo"?"redo":isPassed(x)?"half":""}" aria-hidden="true"></span><span class="t">${x.kind==="homework"?"":lnum(x)+". "}${esc(x.title)}<small class="wt-item-state">${x.kind==="homework"?itemState(x)[0]:isDone(x)?"Пройден":x.duration?esc(x.duration):"Урок"}</small></span></a>${profile.is_admin&&!day?`<span class="ord"><button data-mv="${esc(x.id)}" data-d="-1" aria-label="Выше">↑</button><button data-mv="${esc(x.id)}" data-d="1" aria-label="Ниже">↓</button></span>`:""}</li>`).join("")}</ol>
    </details>
    ${profile.is_admin?`<div class="row" style="margin-top:12px;justify-content:flex-start"><button class="btn ghost sm" data-v2="addles">+ Урок</button><button class="btn ghost sm" data-v2="addhw">+ Домашка</button><button class="btn ghost sm" data-v2="editmod">Модуль</button></div><div id="modedit"></div>`:""}
   </aside></div></div>`;
- $("modsel").addEventListener("change",e=>{const f=day?days.find(d=>d.n===Number(e.target.value))?.entries.map(x=>x.item).filter(Boolean)||[]:modItems(e.target.value);const t=nextAction(f)||f[0];if(t){v2edit=false;location.hash="s-"+t.id}else{e.target.value=day?day.n:m.id;toast("Материалы пока не опубликованы")}});
+ $("modsel").addEventListener("change",e=>{const f=day?days.find(d=>d.n===Number(e.target.value))?.entries.map(x=>x.item).filter(Boolean)||[]:modItems(e.target.value);const t=nextAction(f)||f[0];if(t){v2edit=false;location.hash=routeLesson(t,lessonPath)}else{e.target.value=day?day.n:m.id;toast("Материалы пока не опубликованы")}});
  drawPane(it);
 }
 function drawPane(it){
@@ -1100,7 +1121,7 @@ function itemEditor(it){
 
 /* ---------- v2 events ---------- */
 view.addEventListener("click",async e=>{
- if(!(route==="school"||route==="item"||route==="review"||route==="student"))return;
+ if(!(route==="school"||route==="deep"||route==="item"||route==="review"||route==="student"))return;
  const tb=e.target.closest("[data-tab]");if(tb){v2tab=tb.dataset.tab;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b===tb));const it=curItem();if(it)drawPane(it);return}
  const a=e.target.closest("[data-v2]");const it=curItem();
  if(a){const k=a.dataset.v2;
@@ -1134,7 +1155,7 @@ view.addEventListener("change",async e=>{
  const {error}=await sb.from("items").update({files}).eq("id",it.id);st.textContent="";if(error){toast("Не сохранилось");return}it.files=files;toast("Файлы загружены");redraw();
 });
 view.addEventListener("submit",async e=>{
- if(!(route==="school"||route==="item"||route==="review"||route==="student"))return;
+ if(!(route==="school"||route==="deep"||route==="item"||route==="review"||route==="student"))return;
  const f=e.target;const it=curItem();const btn=f.querySelector("button");
  if(f.id==="ief"&&it){e.preventDefault();const list=n=>[...f.querySelectorAll(`[data-list="${n}"] .edrow`)].map(r=>[r.querySelector('[data-p="a"]').value.trim(),r.querySelector('[data-p="b"]').value.trim()]).filter(x=>x[0]||x[1]);
   const row={title:f.title.value.trim(),kind:f.kind.value,video:f.video.value.trim(),duration:f.duration.value.trim(),xp:Math.max(0,Math.round(+f.xp.value||0)),body:f.body.value,quiz:list("quiz"),task:list("task"),updated_at:new Date().toISOString()};
