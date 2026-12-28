@@ -22,7 +22,7 @@ const injected=app.replace(/start\(\);\s*}\s*$/, `
 globalThis.test={
  init(mods,items){me={id:"test",email:"test@example.invalid"};profile={id:"test",name:"Тест",goal:100000,created_at:"2025-01-01",is_admin:false};Object.assign(V2,{mods,items,done:{},subs:[],hwc:[],loaded:true});},
  V2,nextAction,isDone,isPassed,curriculumPlan,moduleProgress,itemState,lessonVideo,videosHtml,studyPath,setStudyPath,fastDays,fastItems,dayComplete,
- route(r){route=r}, drawSchool,drawProjects,drawItem,drawMe,
+ route(r){route=r}, drawSchool,drawProjects,drawItem,drawMe,drawTabs,studentProgress, setAdmin(){profile.is_admin=true}, setAll(a){all=a},
  setItem(id){location.hash="#s-"+id;route="item"}, setTab(t){v2tab=t},getTab(){return v2tab}
 };}
 `);
@@ -30,13 +30,18 @@ vm.runInContext(injected,ctx);
 const t=ctx.test,M=curriculum.map(({items,...m})=>m);
 (async()=>{
  t.init(M,items);
+ t.drawTabs();assert.doesNotMatch(el("tabs").innerHTML,/Архив|#learn|7 дней/);
+ t.setAdmin();t.drawTabs();assert.doesNotMatch(el("tabs").innerHTML,/#lessons|#learn/);assert.match(el("tabs").innerHTML,/#review/);
+ t.init(M,items);
  const first=items.find(x=>x.kind==="lesson"),hw=items.find(x=>x.kind==="homework");
  t.V2.subs=[{id:"s-test",item_id:hw.id,status:"redo",created_at:"2025-01-01",files:[]}];
  assert.equal(t.nextAction(items).id,hw.id);
  assert.equal(t.isPassed(hw),false);
- await t.drawSchool(el("view"));assert.match(el("view").innerHTML,/Требуется доработка/);assert.match(el("view").innerHTML,/139|114 уроков/);assert.equal((el("view").innerHTML.match(/wt-metrics/g)||[]).length,1);
+ await t.drawSchool(el("view"));assert.match(el("view").innerHTML,/Требуется доработка/);assert.match(el("view").innerHTML,/Полная программа/);assert.match(el("view").innerHTML,/Быстрый старт/);assert.match(el("view").innerHTML,/home-overview/);assert.doesNotMatch(el("view").innerHTML,/Архив · 7 дней/);assert.match(el("view").innerHTML,/139|114 уроков/);assert.equal((el("view").innerHTML.match(/wt-metrics/g)||[]).length,1);
  t.V2.subs[0].status="sent";assert.equal(t.isPassed(hw),true);assert.equal(t.isDone(hw),false);
  t.V2.subs[0].status="accepted";assert.equal(t.isDone(hw),true);
+ t.setAll({prog:{test:{[first.id]:"2025-01-01"}},subs:[{user_id:"test",item_id:hw.id,status:"accepted"}]});
+ const sp=t.studentProgress("test");assert.equal(sp.count,2);assert.equal(sp.total,139);assert.ok(sp.passed(hw));
  t.V2.done[first.id]="2025-01-01";assert.equal(t.isDone(first),true);
  const plan=t.curriculumPlan(curriculum,M,items);assert.equal(plan.items.length,items.length);assert.equal(plan.items[0].id,first.id);
  // Simulate older database: different IDs, same titles, uploaded recordings/files.
