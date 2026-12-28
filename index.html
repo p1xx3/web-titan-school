@@ -307,7 +307,6 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px}
 @media(max-width:1000px){.lay{grid-template-columns:minmax(0,1fr)}}
 .crumbs a{color:var(--mute)}
-.novid{aspect-ratio:16/9;border-radius:20px;margin-top:14px;background:linear-gradient(160deg,#3a2550,#1f1530);display:grid;place-content:center;text-align:center;gap:6px;font:500 22px "Inter Tight";padding:20px}
 .sideb{align-self:start;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;padding:16px}
 @media(max-width:1000px){.sideb{position:static;max-height:none}}
 .ls{list-style:none;margin:14px 0 0;padding:0}
@@ -361,8 +360,8 @@ a.mn.t-boss:hover .mc{transform:rotate(45deg) scale(1.08)}
 .wt-dash-links{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wt-dash-links a{display:grid;gap:4px;text-decoration:none;color:var(--ink);padding:18px}.wt-dash-links a:hover{border-color:var(--rose)}
 .wt-project-progress{margin-top:24px}.wt-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;align-items:start}.wt-project{display:flex;flex-direction:column;gap:12px}.wt-project h3{font-size:clamp(23px,3vw,32px);line-height:1.15;overflow-wrap:anywhere}.wt-project p{margin:0}.wt-project-brief{border-top:1px solid var(--line);padding-top:12px}.wt-project-brief summary{cursor:pointer;color:var(--rose);font-weight:600}.wt-brief-content{padding-top:10px;overflow-wrap:anywhere}.wt-brief-content h4{margin:18px 0 7px;font-size:18px}.wt-brief-content ul{padding-left:20px;color:var(--mute);margin:0 0 14px}.wt-brief-content li{margin:5px 0}.wt-project>.btn{align-self:flex-start}
 @media(max-width:700px){.wt-project-grid{grid-template-columns:1fr}}
-.wt-lesson .lay{gap:26px}.wt-lesson-head{padding:20px 0 22px}.wt-lesson-head h2{margin-top:13px;font-size:clamp(31px,4vw,47px);font-weight:700;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere}.wt-hint{margin:14px 0 0;border-left:3px solid var(--warn);padding:10px 12px;background:var(--bg3);border-radius:0 10px 10px 0;color:var(--mute)}
-.wt-lesson-tabs{margin:20px 0 12px;display:flex;width:100%;overflow-x:auto}.wt-lesson-tabs button{flex:1;white-space:nowrap;padding:0 12px}.wt-lesson #v2pane{padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}.wt-lesson #v2pane .kon{line-height:1.75;max-width:76ch}
+.wt-lesson .lay{gap:26px}.wt-lesson-head{padding:20px 0 12px}.wt-lesson-head h2{margin-top:13px;font-size:clamp(31px,4vw,47px);font-weight:700;letter-spacing:-.02em;line-height:1.12;overflow-wrap:anywhere}.wt-hint{margin:14px 0 0;border-left:3px solid var(--warn);padding:10px 12px;background:var(--bg3);border-radius:0 10px 10px 0;color:var(--mute)}
+.wt-lesson-tabs{margin:8px 0 12px;display:flex;width:100%;overflow-x:auto}.wt-lesson-tabs button{flex:1;white-space:nowrap;padding:0 12px}.wt-lesson #v2pane{padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}.wt-lesson #v2pane .kon{font-size:clamp(16px,1.35vw,18px);line-height:1.8;max-width:76ch}
 .kon h2,.kon h3,.kon h4,.kon h5{font-size:clamp(19px,2.4vw,25px);font-weight:700;line-height:1.25;margin:26px 0 12px;color:var(--ink);letter-spacing:-.01em}.kon h4,.kon h5{font-size:19px}.kon>:first-child{margin-top:0}.kon p,.kon li{line-height:1.75}.kon section{padding:0;border:0;margin:20px 0}.kon .rubric,.kon .portfolio-track{background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}.kon .rubric>:first-child,.kon .portfolio-track>:first-child{margin-top:0}.kon table{display:block;max-width:100%;overflow-x:auto}.kon a{overflow-wrap:anywhere}
 .wt-lesson-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}.wt-lesson-actions>div:last-child{margin-left:auto}.wt-lesson-list summary{margin-top:13px;font-size:14px;color:var(--mute);cursor:pointer;padding:8px 0}.wt-lesson .ls a{align-items:flex-start;line-height:1.35}.wt-lesson .ls .ck{margin-top:2px}.wt-item-state{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:4px}.ck.redo{border-color:var(--rose);background:#3d1a24}.wt-lesson .ls a:hover{background:#ffffff08;border-radius:12px}
 @media(max-width:1000px){.wt-lesson .sideb{grid-row:1;order:-1}.wt-lesson .lay{gap:16px}}
@@ -391,7 +390,10 @@ function embedSrc(raw){
  if(h==="rutube.ru"){if(url.pathname.startsWith("/play/embed/"))return url.href;const r=url.pathname.match(/\/video\/(?:private\/)?([0-9a-f]{20,})/i);return r?"https://rutube.ru/play/embed/"+r[1]+(url.searchParams.get("p")?"?p="+encodeURIComponent(url.searchParams.get("p")):""):null}
  if(h==="vk.com"||h==="vkvideo.ru"||h==="vk.ru"){if(url.pathname==="/video_ext.php")return url.href;const v=(url.pathname+url.search).match(/video(-?\d+)_(\d+)/);return v?`https://vk.com/video_ext.php?oid=${v[1]}&id=${v[2]}&hd=2`:null}
  return null}
-function videosHtml(L){const vs=(L.videos||[]).filter(x=>x[1]);if(!vs.length)return"";
+// Text-first release: keep saved video URLs, but do not render embeds until recordings are ready.
+const VIDEO_LESSONS_ENABLED=false;
+const lessonVideo=it=>VIDEO_LESSONS_ENABLED?embedSrc(it.video):null;
+function videosHtml(L){if(!VIDEO_LESSONS_ENABLED)return "";const vs=(L.videos||[]).filter(x=>x[1]);if(!vs.length)return"";
  return `<div class="vids">${vs.map(v=>{const src=embedSrc(v[1]);return `<div class="vid">${v[0]?`<h4>${esc(v[0])}</h4>`:""}${src?`<div class="frame"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(v[0]||"Видео")}"></iframe></div>`:`<p>${link(v[1])}</p>`}</div>`}).join("")}</div>`}
 const fsize=b=>b>1048576?(b/1048576).toFixed(1)+" МБ":Math.max(1,Math.round(b/1024))+" КБ";
 function filesHtml(L){const fs=L.files||[];if(!fs.length)return"";
@@ -675,7 +677,7 @@ function drawEditor(v){
   <form id="edf" class="card ed" style="margin-top:20px" data-day="${L.day}">
    <label>Номер дня<input type="number" name="day" value="${L.day}" min="1" required></label>
    <label>Название дня<input type="text" name="title" value="${esc(L.title)}" required></label>
-   <h4 style="font-size:20px;margin-top:10px">Видео</h4><p class="small" style="margin:0">Ссылка на ролик VK Видео, Rutube или YouTube. Можно вставить и код встраивания целиком. Видео показывается вверху теории.</p>${pairs("videos",L.videos,"Название видео","Ссылка на видео",false)}
+   <h4 style="font-size:20px;margin-top:10px">Видео</h4><p class="small" style="margin:0">Ссылка на ролик VK Видео, Rutube или YouTube. Можно вставить и код встраивания целиком. В текстовом режиме видео скрыто, ссылки сохраняются для будущего запуска.</p>${pairs("videos",L.videos,"Название видео","Ссылка на видео",false)}
    <h4 style="font-size:20px;margin-top:10px">Материалы</h4><p class="small" style="margin:0">PDF, шаблоны, картинки, архивы. До 50 МБ на файл. Файлы видят только вошедшие ученики.</p>
    <div class="ed" id="flist">${(L.files||[]).map(f=>`<div class="edrow" data-fp="${esc(f.path)}"><div><b>${esc(f.name)}</b> <span class="small">${fsize(f.size||0)}</span></div><button type="button" class="x" data-rmfile="${esc(f.path)}" aria-label="Удалить файл">✕</button></div>`).join("")}</div>
    ${lessons.find(x=>x.day===edDay)?`<label class="btn ghost sm" style="display:inline-flex;align-items:center;justify-self:start;cursor:pointer">+ Загрузить файлы<input type="file" id="fup" multiple hidden></label><span class="small" id="fst"></span>`:`<p class="small">Сначала сохрани день, потом загружай файлы.</p>`}
@@ -847,9 +849,9 @@ async function drawSchool(v){
   <div class="dash">
    <div class="cont card wt-resume">
     ${next?`<div class="ctext"><div class="small"><span style="color:var(--rose);font-weight:600">${hwState(next)==="redo"?"Требуется доработка":hwState(next)==="sent"?"Ожидает проверки":"Следующий шаг"}</span> · Модуль ${V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(nm)+1}</div>
-     <h3>${esc(next.title)}</h3><p class="lead">${esc(nm.title)} · ${next.kind==="homework"?"Практика":embedSrc(next.video)?"Видеоурок":"Конспект"}${next.duration?" · "+esc(next.duration):""}</p>
+     <h3>${esc(next.title)}</h3><p class="lead">${esc(nm.title)} · ${next.kind==="homework"?"Практика":lessonVideo(next)?"Видеоурок":"Текстовый урок"}${next.duration?" · "+esc(next.duration):""}</p>
      <div style="margin-top:auto">${itemPill(next)}<a class="go" style="margin-top:14px" href="#s-${esc(next.id)}">${hwState(next)==="redo"?"Исправить работу":hwState(next)==="sent"?"Посмотреть работу":next.kind==="homework"?"Начать практику":"Открыть урок"} <span>→</span></a></div></div>
-     <a class="prev wt-next-card" href="#s-${esc(next.id)}" aria-label="Открыть ${esc(next.title)}"><div class="wt-next-icon" aria-hidden="true">${next.kind==="homework"?"✓":embedSrc(next.video)?"▶":"≡"}</div><div><div class="small" style="color:#e8dcff">${next.kind==="homework"?"Практика":"Урок "+lnum(next)}</div><b>+${Number(next.xp)||0} XP</b></div></a>`
+     <a class="prev wt-next-card" href="#s-${esc(next.id)}" aria-label="Открыть ${esc(next.title)}"><div class="wt-next-icon" aria-hidden="true">${next.kind==="homework"?"✓":lessonVideo(next)?"▶":"≡"}</div><div><div class="small" style="color:#e8dcff">${next.kind==="homework"?"Практика":"Урок "+lnum(next)}</div><b>+${Number(next.xp)||0} XP</b></div></a>`
     :`<div class="ctext"><h3>${all.length?"Курс пройден!":"Программа пока пуста"}</h3><p class="lead">${all.length?"Собери результаты в портфолио и выходи к клиентам.":"Материалы появятся здесь после публикации."}</p>${all.length?'<a class="go" href="#projects">Мои проекты <span>→</span></a>':""}</div>`}
    </div>
    <div class="rcol">
@@ -966,7 +968,7 @@ async function drawItem(v,h){
  if(!m){v.innerHTML='<div class="wrap" style="padding:36px 20px">Модуль не найден. <a href="#school">К обучению</a></div>';return}
  const its=modItems(m.id),all=ordered(),gi=all.indexOf(it),prev=all[gi-1],next=all[gi+1];
  const mi=V2.mods.slice().sort((a,b)=>a.pos-b.pos).indexOf(m)+1,mp=moduleProgress(its);
- const src=embedSrc(it.video),hw=it.kind==="homework";
+ const src=lessonVideo(it),hw=it.kind==="homework";
  const nav=`<div class="wt-lesson-actions"><div>${prev?`<a class="btn ghost sm" href="#s-${esc(prev.id)}">← Назад</a>`:""}</div>${hw?"":`<button class="btn ${V2.done[it.id]?"ghost":""}" data-v2="done">${V2.done[it.id]?"Пройден ✓":"Отметить пройденным"}</button>`}<div>${next?`<a class="btn ghost sm" href="#s-${esc(next.id)}">Далее →</a>`:'<a class="btn ghost sm" href="#school">К программе →</a>'}</div></div>`;
  v.innerHTML=`<div class="wrap v2 wt-lesson" style="padding:24px 20px 56px"><div class="lay">
   <div class="main">
@@ -979,7 +981,7 @@ async function drawItem(v,h){
    ${src?`<div class="frame"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}" loading="lazy"></iframe></div>`:""}
    ${profile.is_admin?`<div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn ghost sm" data-v2="edit">${v2edit?"Закрыть редактор":"Редактировать урок"}</button></div>`:""}
    ${v2edit&&profile.is_admin?itemEditor(it):""}
-   <div class="seg wt-lesson-tabs" role="tablist">${[["notes",hw?"Задание":"Конспект"],["disc","Обсуждение"],["my","Мои заметки"]].map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-controls="v2pane" aria-selected="${v2tab===k}">${n}</button>`).join("")}</div>
+   <div class="seg wt-lesson-tabs" role="tablist">${[["notes",hw?"Задание":"Материал урока"],["disc","Обсуждение"],["my","Мои заметки"]].map(([k,n])=>`<button type="button" role="tab" data-tab="${k}" aria-controls="v2pane" aria-selected="${v2tab===k}">${n}</button>`).join("")}</div>
    <div id="v2pane" role="tabpanel" class="card"></div>
    ${nav}
   </div>
@@ -998,7 +1000,7 @@ async function drawItem(v,h){
 function drawPane(it){
  const p=$("v2pane");if(!p)return;
  if(v2tab==="notes"){
-  let h=it.body?`<div class="kon">${safeHtml(it.body)}</div>`:`<p class="small">Конспекта пока нет.</p>`;
+  let h=it.body?`<div class="kon">${safeHtml(it.body)}</div>`:`<p class="small">Материал урока пока не добавлен.</p>`;
   h+=filesHtml(it);
   if((it.quiz||[]).length)h+=`<div class="quiz"><h4>Проверь себя</h4>${it.quiz.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</div>`;
   if(it.kind==="homework"){
@@ -1037,7 +1039,7 @@ function itemEditor(it){
  const pr=(n,arr,a,b)=>`<div class="ed" data-list="${n}">${(arr||[]).map(x=>pairRow(a,b,x[0],x[1],false)).join("")}<button type="button" class="btn ghost sm" data-add2="${n}" data-a="${a}" data-b="${b}" style="justify-self:start">+ Добавить</button></div>`;
  return `<form id="ief" class="card ed" style="margin-top:14px">
   <div class="row" style="align-items:end"><label style="flex:2">Название<input type="text" name="title" value="${esc(it.title)}" required></label><label style="flex:1">Тип<select name="kind"><option value="lesson" ${it.kind==="lesson"?"selected":""}>Урок</option><option value="homework" ${it.kind==="homework"?"selected":""}>Домашка</option></select></label></div>
-  <div class="row" style="align-items:end"><label style="flex:2">Видео (VK, Rutube, YouTube или код встраивания)<input type="text" name="video" value="${esc(it.video)}"></label><label style="flex:1">Длительность<input type="text" name="duration" value="${esc(it.duration)}" placeholder="12:30"></label><label style="flex:1">XP<input type="number" name="xp" value="${it.xp}" min="0"></label></div>
+  <div class="row" style="align-items:end"><label style="flex:2">Видео (пока скрыто; ссылка сохраняется)<input type="text" name="video" value="${esc(it.video)}"></label><label style="flex:1">Длительность<input type="text" name="duration" value="${esc(it.duration)}" placeholder="12:30"></label><label style="flex:1">XP<input type="number" name="xp" value="${it.xp}" min="0"></label></div>
   <label>Конспект (можно &lt;p&gt;, &lt;b&gt;, &lt;span class="hl"&gt;, &lt;ul&gt;&lt;li&gt;, &lt;br&gt;)<textarea name="body" style="min-height:220px">${esc(it.body)}</textarea></label>
   <h4 style="font-size:18px">Проверь себя</h4>${pr("quiz",it.quiz,"Вопрос","Ответ")}
   <h4 style="font-size:18px">Шаги домашки</h4>${pr("task",it.task,"Шаг","Пояснение")}
